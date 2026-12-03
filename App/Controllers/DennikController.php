@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Auth\DennikPristup;
+use App\Configuration;
 use App\Models\Dennik;
 use App\Models\DennikPovolanie;
 use App\Models\Pouzivatel;
@@ -32,15 +34,19 @@ use Framework\Http\Responses\Response;
 class DennikController extends BaseController
 {
     /**
-     * Denníky si môže prezerať ktokoľvek (rola "guest").
-     *
-     * @param Request $request
-     * @param string $action
-     * @return bool
+     * Zoznam a detail denníka sú dostupné aj hosťom (zobrazia sa im len verejné denníky – kontroluje sa v akcii),
+     * všetko ostatné (vytvorenie, úprava, mazanie, správa povolaní) vyžaduje prihlásenie.
+     * Vlastníctvo konkrétneho denníka sa kontroluje v {@see nacitajDennik()}.
      */
     public function authorize(Request $request, string $action): bool
     {
-        return true;
+        return in_array($action, ['index', 'detail'], true) || $this->user->isLoggedIn();
+    }
+
+    /** Pravidlá prístupu k denníkom pre aktuálneho používateľa. */
+    private function pristup(): DennikPristup
+    {
+        return new DennikPristup($this->user);
     }
 
     /**
@@ -49,9 +55,13 @@ class DennikController extends BaseController
     public function index(Request $request): Response
     {
         $q = trim((string)$request->get('q'));
-        $zaznamy = $q === ''
-            ? Dennik::getAll(orderBy: 'upraveny DESC')
-            : Dennik::getAll('meno_postavy LIKE ?', ['%' . $q . '%'], 'upraveny DESC');
+        // zoznam obsahuje len denníky, ktoré smie aktuálny používateľ vidieť
+        [$where, $params] = $this->pristup()->podmienkaZoznamu();
+        if ($q !== '') {
+            $where .= ' AND meno_postavy LIKE ?';
+            $params[] = '%' . $q . '%';
+        }
+        $zaznamy = Dennik::getAll($where, $params, 'upraveny DESC');
 
         $rasy = [];
         foreach (Rasa::getAll() as $r) {
@@ -91,6 +101,11 @@ class DennikController extends BaseController
     public function detail(Request $request): Response
     {
         $dennik = $this->nacitajDennik($request);
+        if (!$this->pristup()->mozeVidiet($dennik)) {
+            // hosť sa má prihlásiť, prihlásený používateľ cudzí súkromný denník nedostane
+            return $this->user->isLoggedIn() ? throw new HttpException(403, 'K tomuto deníku nemáš přístup.')
+                : $this->redirect(Configuration::LOGIN_URL);
+        }
 
         $stav = $this->stav($dennik);
 
@@ -101,6 +116,7 @@ class DennikController extends BaseController
             'povolania' => $stav['povolania'],
             'schopnosti' => $stav['schopnosti'],
             'dostupne' => $stav['dostupne'],
+            'mozeUpravit' => $this->pristup()->mozeUpravit($dennik),
             'ulozene' => $request->get('ulozene') !== null,
         ]);
     }
@@ -110,7 +126,7 @@ class DennikController extends BaseController
      */
     public function update(Request $request): Response
     {
-        $dennik = $this->nacitajDennik($request);
+        $dennik = $this->nacitajDennik($request, true);
         if (!$request->isPost()) {
             return $this->redirect($this->url('dennik.detail', ['id' => $dennik->idDennik]));
         }
@@ -145,6 +161,8 @@ class DennikController extends BaseController
             }
         }
         $dennik->vybavenie = $riadky ? implode("\n", $riadky) : null;
+
+        $dennik->jeVerejny = $request->post('jeVerejny') ? 1 : 0;
 
         $poznamky = trim((string)$request->post('popis'));
         $dennik->popis = $poznamky !== '' ? $poznamky : null;
@@ -244,7 +262,7 @@ class DennikController extends BaseController
      */
     public function pridajPovolanie(Request $request): Response
     {
-        $dennik = $this->nacitajDennik($request);
+        $dennik = $this->nacitajDennik($request, true);
         $idPovolanie = (int)$request->post('idPovolanie');
         $mame = DennikPovolanie::getAll('id_dennik = ?', [$dennik->idDennik]);
 
@@ -274,7 +292,7 @@ class DennikController extends BaseController
      */
     public function vyberSchopnost(Request $request): Response
     {
-        $dennik = $this->nacitajDennik($request);
+        $dennik = $this->nacitajDennik($request, true);
         $dp = $this->nacitajDennikPovolanie($dennik, (int)$request->post('idPovolanie'));
         $zs = ZvlastnaSchopnost::getOne((int)$request->post('idSchopnost'));
         if (!$request->isPost() || $dp === null || $zs === null || (int)$zs->idPovolanie !== (int)$dp->idPovolanie) {
@@ -309,7 +327,7 @@ class DennikController extends BaseController
      */
     public function zmenUroven(Request $request): Response
     {
-        $dennik = $this->nacitajDennik($request);
+        $dennik = $this->nacitajDennik($request, true);
         $dp = $this->nacitajDennikPovolanie($dennik, (int)$request->post('idPovolanie'));
         $smer = (int)$request->post('smer') >= 0 ? 1 : -1;
         if (!$request->isPost() || $dp === null) {
@@ -418,7 +436,7 @@ class DennikController extends BaseController
      */
     public function odstranPovolanie(Request $request): Response
     {
-        $dennik = $this->nacitajDennik($request);
+        $dennik = $this->nacitajDennik($request, true);
         $dp = $this->nacitajDennikPovolanie($dennik, (int)$request->post('idPovolanie'));
         if (!$request->isPost() || $dp === null) {
             return $this->chyba('Povolání nenalezeno.');
@@ -444,7 +462,7 @@ class DennikController extends BaseController
      */
     public function delete(Request $request): Response
     {
-        $dennik = $this->nacitajDennik($request);
+        $dennik = $this->nacitajDennik($request, true);
         if ($request->isPost()) {
             $dennik->delete();
         }
@@ -453,14 +471,17 @@ class DennikController extends BaseController
 
     /**
      * Načíta denník podľa parametra `id` alebo vyhodí chybu 404.
-     * TODO: po pridaní prihlasovania kontrolovať, že denník patrí prihlásenému používateľovi (alebo je verejný).
+     * Pri $naZapis = true navyše vyžaduje, aby ho prihlásený používateľ smel upravovať (vlastník alebo admin), inak 403.
      */
-    private function nacitajDennik(Request $request): Dennik
+    private function nacitajDennik(Request $request, bool $naZapis = false): Dennik
     {
         $id = (int)$request->value('id');
         $dennik = $id > 0 ? Dennik::getOne($id) : null;
         if ($dennik === null) {
             throw new HttpException(404, 'Denník neexistuje.');
+        }
+        if ($naZapis && !$this->pristup()->mozeUpravit($dennik)) {
+            throw new HttpException(403, 'Tento deník nemůžeš upravovat.');
         }
         return $dennik;
     }
@@ -517,8 +538,7 @@ class DennikController extends BaseController
         }
 
         $dennik = new Dennik();
-        // TODO: po pridaní prihlasovania nastaviť prihláseného používateľa. Zatiaľ je vlastníkom prvý používateľ v DB.
-        $dennik->idPouzivatel = (int)Pouzivatel::getAll(orderBy: 'id_pouzivatel', limit: 1)[0]->idPouzivatel;
+        $dennik->idPouzivatel = $this->user->getId();   // vlastníkom je prihlásený používateľ
         $dennik->menoPostavy = $meno;
         $dennik->idRasa = (int)$rasa->idRasa;
         $dennik->idRasovaSchopnost = (int)$rasovaSchopnost->idRasovaSchopnost;

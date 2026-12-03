@@ -7,8 +7,12 @@
 
 SET NAMES utf8mb4;
 
--- Skúšobný používateľ (heslo: heslo123) – len pre vývoj, pred nasadením zmažte.
-INSERT INTO pouzivatel (meno, email, heslo_hash, rola) VALUES ('admin', 'admin@example.com', '$2y$10$A9UnhVl5fgHOR3gP5u5PNOhbZ3jLgTIKaz5nd2im7KZsJcDaMRE5W', 'admin');
+-- Testovacie účty (heslá sú uložené ako bcrypt hash, nie ako text):
+--   admin / admin123  (rola admin)   gm / gm123456  (rola gm)   hrac / user1234  (rola user)
+INSERT INTO pouzivatel (meno, email, heslo_hash, rola) VALUES
+ ('admin', 'admin@example.com', '$2y$10$KfzbOV6qyabct4STKkTWB.Pez0xnu72SBJHIvnsVf9b3Th.eEtXNa', 'admin'),
+ ('gm',    'gm@example.com',    '$2y$10$UT6WVFfQpHNMzzKbOckmaO4jrEKBHc/0.6/MdPnrQLkZWhYvOjvnO', 'gm'),
+ ('hrac',  'hrac@example.com',  '$2y$10$oILdo/EUyYdBeuHhQhKGt.w/TU0FBwErqZ1FUNYsE8zst2OW9Z3pm', 'user');
 
 INSERT INTO rasa (nazov, popis) VALUES ('Lidé', 'Různorodí a odvážní hrdinové, hltající život plnými doušky.');
 SET @id_rasa = LAST_INSERT_ID();

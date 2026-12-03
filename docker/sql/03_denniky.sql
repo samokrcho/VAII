@@ -126,3 +126,14 @@ INSERT INTO dennik_zvlastna_schopnost (id_dennik, id_povolanie, id_schopnost, ur
 
 -- Maximá vlastností (zdatnosť): aktuálna hodnota + 2, najviac 10.
 UPDATE dennik SET telo_max = LEAST(10, telo + 2), dusa_max = LEAST(10, dusa + 2), vplyv_max = LEAST(10, vplyv + 2) WHERE id_pouzivatel = @admin;
+
+-- Súkromný denník bežného používateľa `hrac` (nie je verejný) – na overenie autorizácie.
+-- Lovec 1 bez vybranej schopnosti: schopnosť si hráč vyberie v režime úprav.
+SET @hrac = (SELECT id_pouzivatel FROM pouzivatel WHERE meno = 'hrac' LIMIT 1);
+INSERT INTO dennik (id_pouzivatel, id_rasa, id_rasova_schopnost, meno_postavy, popis, je_verejny, telo, dusa, vplyv, telo_max, dusa_max, vplyv_max, ohrozenie, vyhoda, dukaty, grose, haliere, vybavenie)
+SELECT @hrac, r.id_rasa, rs.id_rasova_schopnost, 'Mirek Zelenáč', 'Začínající lovec z pohraničí. Zatím nikomu nic neřekl o svém tajném deníku.', 0, 5, 5, 5, 6, 6, 6, 1, 0, 10, 0, 0, 'Luk | | S
+Toulec se šípy | 20 ks | L'
+FROM rasa r JOIN rasova_schopnost rs ON rs.id_rasa = r.id_rasa WHERE r.nazov = 'Lidé' AND rs.nazov = 'Styky';
+SET @d = LAST_INSERT_ID();
+INSERT INTO dennik_povolanie (id_dennik, id_povolanie, uroven) SELECT @d, id_povolanie, 1 FROM povolanie WHERE nazov = 'Lovec';
+

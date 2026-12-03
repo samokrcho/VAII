@@ -5,6 +5,8 @@
  *  3) povolání v režimu úprav – přidání ze seznamu, změna úrovně (− +) a odstranění (×) přes fetch.
  */
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form[data-validate]').forEach(initFormValidation);
+
     const form = document.getElementById('dennik-form');
     if (!form) {
         return;
@@ -13,6 +15,46 @@ document.addEventListener('DOMContentLoaded', () => {
     form.querySelectorAll('.clip').forEach((clip) => initClip(form, clip));
     initPovolania(form);
 });
+
+/* ------------------------------------------------------------------ 0) kontrola formulářů přihlášení / registrace */
+// Kontrola na straně klienta (server všechno kontroluje znovu): povinná pole, délky, e-mail, shoda hesel.
+function initFormValidation(form) {
+    const rules = {
+        meno: (v) => (/^[\p{L}\p{N}_.-]{3,50}$/u.test(v) ? '' : 'Jméno má mít 3 až 50 znaků (písmena, číslice, . _ -).'),
+        email: (v) => (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && v.length <= 190 ? '' : 'Zadej platný e-mail.'),
+        heslo: (v) => (v.length >= 8 && v.length <= 72 && /\p{L}/u.test(v) && /\d/.test(v) ? '' : 'Heslo musí mít 8 až 72 znaků, písmeno i číslici.'),
+        heslo2: (v) => (v === (form.elements.heslo || {}).value ? '' : 'Hesla se neshodují.'),
+    };
+
+    const check = (input) => {
+        const rule = rules[input.name];
+        const value = input.type === 'password' ? input.value : input.value.trim();
+        const message = value === '' && input.required ? 'Vyplň toto pole.' : rule ? rule(value) : '';
+        input.setCustomValidity(message);
+        input.classList.toggle('is-invalid', message !== '');
+        let feedback = input.parentElement.querySelector('.js-feedback');
+        if (message && !feedback) {
+            feedback = document.createElement('div');
+            feedback.className = 'invalid-feedback js-feedback';
+            input.after(feedback);
+        }
+        if (feedback) {
+            feedback.textContent = message;
+        }
+        return message === '';
+    };
+
+    form.addEventListener('submit', (event) => {
+        const fields = [...form.querySelectorAll('input[name]')].filter((i) => i.type !== 'hidden');
+        // vyhodnotí všechna pole (ne jen první chybné), aby se zobrazily všechny hlášky
+        const valid = fields.map(check).every(Boolean);
+        if (!valid) {
+            event.preventDefault();
+            fields.find((i) => !i.checkValidity())?.focus();
+        }
+    });
+    form.addEventListener('input', (event) => event.target.classList.contains('is-invalid') && check(event.target));
+}
 
 /* ------------------------------------------------------------------ 1) políčka vlastností */
 function initBoxes(form) {
@@ -49,7 +91,8 @@ function initClip(form, clip) {
     const scale = page.querySelector('.scale--' + clip.dataset.scale);
     const input = scale.querySelector('input[type=hidden]');
     const slots = [...scale.querySelectorAll('.scale__nums li')];   // pořadí 10..0 (shora dolů)
-    const editMode = document.getElementById('edit-mode');
+    // čtenář bez práv úprav (host, cizí deník) nemá přepínač režimu úprav, sponky jsou jen zobrazení
+    const editMode = document.getElementById('edit-mode') || { checked: false };
 
     let value = Number(input.value) || 0;
     let dragging = false;
@@ -227,6 +270,9 @@ function initPovolania(form) {
     const send = async (url, data) => {
         try {
             const response = await fetch(url, { method: 'POST', body: new URLSearchParams(data), headers: { Accept: 'application/json' } });
+            if (response.redirected || !(response.headers.get('Content-Type') || '').includes('json')) {
+                throw new Error(response.status === 403 ? 'K této akci nemáš oprávnění.' : 'Přihlášení vypršelo – přihlas se prosím znovu.');
+            }
             const json = await response.json();
             if (response.status === 409 && json.volba) {
                 const zrusit = await askAbility(json.volba);

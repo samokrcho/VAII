@@ -17,7 +17,8 @@ CREATE TABLE pouzivatel (
  heslo_hash VARCHAR(255) NOT NULL,
  rola ENUM('user','gm','admin') NOT NULL DEFAULT 'user',
  vytvoreny DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- PRIMARY KEY (id_pouzivatel), UNIQUE KEY uq_pouzivatel_email (email)
+ PRIMARY KEY (id_pouzivatel), UNIQUE KEY uq_pouzivatel_email (email),
+ UNIQUE KEY uq_pouzivatel_meno (meno)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE rasa (

@@ -1,5 +1,6 @@
 <?php
 
+/** @var TYPE_NAME $user */
 /** @var \Framework\Support\LinkGenerator $link */
 ?>
 
@@ -27,7 +28,11 @@
                 </select>
             </div>
             <div class="col-12 col-md-auto">
-                <a class="btn btn-dark w-100" href="<?= $link->url('dennik.create') ?>">+ Nový deník</a>
+                <?php if ($user->isLoggedIn()) : ?>
+                    <a class="btn btn-dark w-100" href="<?= $link->url('dennik.create') ?>">+ Nový deník</a>
+                <?php else : ?>
+                    <a class="btn btn-outline-dark w-100" href="<?= $link->url('auth.login') ?>">Přihlas se a vytvoř deník</a>
+                <?php endif; ?>
             </div>
         </form>
 

@@ -43,10 +43,21 @@ $current = strtolower($_GET['c'] ?? 'home');
                 <span>Dračí Doupě</span>
             </a>
 
-            <a class="user ms-auto me-2 me-md-0 order-md-last" href="<?= $user->isLoggedIn() ? $link->url('auth.logout') : App\Configuration::LOGIN_URL ?>"
-               aria-label="<?= $user->isLoggedIn() ? 'Odhlásit se' : 'Přihlásit se' ?>">
-                <img src="<?= $link->asset('images/user.svg') ?>" alt="" width="40" height="40">
-            </a>
+            <div class="account ms-auto me-2 me-md-0 order-md-last d-flex align-items-center gap-2">
+                <?php if ($user->isLoggedIn()) : ?>
+                    <span class="account__name small" title="Role: <?= e($user->getRole()) ?>"><?= e($user->getName()) ?></span>
+                    <?php if ($user->isAdmin()) : ?>
+                        <a class="btn btn-outline-dark btn-sm" href="<?= $link->url('admin.index') ?>">Administrace</a>
+                    <?php endif; ?>
+                    <!-- Odhlásenie je POST formulár (nedá sa vyvolať obyčajným odkazom) -->
+                    <form method="post" action="<?= $link->url('auth.logout') ?>" class="m-0">
+                        <button type="submit" class="btn btn-dark btn-sm">Odhlásit se</button>
+                    </form>
+                <?php else : ?>
+                    <a class="btn btn-outline-dark btn-sm" href="<?= $link->url('auth.login') ?>">Přihlásit se</a>
+                    <a class="btn btn-dark btn-sm" href="<?= $link->url('auth.register') ?>">Registrace</a>
+                <?php endif; ?>
+            </div>
 
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#hlavni-menu" aria-controls="hlavni-menu" aria-expanded="false" aria-label="Zobrazit menu">
                 <span class="navbar-toggler-icon"></span>

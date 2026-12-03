@@ -8,6 +8,7 @@
 /** @var array<int, array{text: string}> $schopnosti */
 /** @var array<int, array{id: int, nazov: string}> $dostupne povolania, ktoré postava ešte nemá */
 /** @var bool $ulozene */
+/** @var bool $mozeUpravit smie prihlásený používateľ denník upravovať (vlastník alebo admin) */
 
 $idUrl = ['id' => $dennik->idDennik];
 
@@ -94,11 +95,13 @@ $vybavenie = array_pad($vybavenie, max(15, count($vybavenie)), ['', '', '']);
 
         <div class="d-flex flex-wrap gap-2 mb-3 diary-toolbar">
             <a class="btn btn-outline-dark" href="<?= $link->url('dennik.index') ?>">← Deníky</a>
-            <!-- Smazání = samostatný formulář (POST) -->
+            <!-- Smazání = samostatný formulář (POST), jen pro vlastníka -->
+            <?php if ($mozeUpravit) : ?>
             <form method="post" action="<?= $link->url('dennik.delete', $idUrl) ?>"
                   onsubmit="return confirm('Opravdu smazat deník postavy <?= e(addslashes($dennik->menoPostavy)) ?>?');">
                 <button type="submit" class="btn btn-outline-danger">Smazat deník</button>
             </form>
+            <?php endif; ?>
         </div>
 
         <!-- Úpravy = jeden formulář přes oba listy (POST) -->
@@ -109,6 +112,7 @@ $vybavenie = array_pad($vybavenie, max(15, count($vybavenie)), ['', '', '']);
               data-url-remove="<?= e($link->url('dennik.odstranPovolanie', $idUrl)) ?>"
               data-stav="<?= e(json_encode(['dostupne' => $dostupne, 'povolania' => $povolania], JSON_UNESCAPED_UNICODE)) ?>">
 
+            <?php if ($mozeUpravit) : ?>
             <!-- Přepínač režimu úprav (checkbox ve vzhledu Bootstrap tlačítka) -->
             <input type="checkbox" class="btn-check edit-toggle" id="edit-mode" autocomplete="off">
             <label class="btn btn-dark edit-button mb-4" for="edit-mode">
@@ -116,6 +120,16 @@ $vybavenie = array_pad($vybavenie, max(15, count($vybavenie)), ['', '', '']);
                 <span class="edit-button__edit">Zrušit úpravy</span>
             </label>
             <button type="submit" class="btn btn-success edit-submit mb-4 ms-2">Uložit deník</button>
+
+            <!-- Veřejný deník je viditelný i pro hosty (jen v režimu úprav) -->
+            <div class="form-check form-switch edit-only d-inline-block ms-3 mb-4 align-middle">
+                <input type="hidden" name="jeVerejny" value="0">
+                <input class="form-check-input" type="checkbox" role="switch" id="je-verejny" name="jeVerejny" value="1"<?= $dennik->jeVerejny ? ' checked' : '' ?>>
+                <label class="form-check-label" for="je-verejny">Veřejný deník</label>
+            </div>
+            <?php else : ?>
+                <p class="text-muted fst-italic mb-4">Deník je jen pro čtení.</p>
+            <?php endif; ?>
 
             <!-- Dvě části deníku: na malých zařízeních pod sebou, od "lg" vedle sebe -->
             <div class="pages row g-4 justify-content-center">

@@ -714,3 +714,9 @@ ul, ol { list-style: none; }
 .ability-dialog button { display: block; width: 100%; margin-bottom: 0.4rem; padding: 0.4rem 0.6rem; border: 1px solid var(--ink); background: var(--paper); text-align: left; cursor: pointer; }
 .ability-dialog button:hover { background: var(--ink); color: var(--paper); }
 .ability-dialog__cancel { margin-top: 0.6rem; text-align: center !important; }
+
+/* Přihlášený uživatel v hlavičce a prvky viditelné jen v režimu úprav */
+.account { font-family: var(--font-ui), sans-serif; }
+.account__name { color: var(--nav-ink); font-weight: 600; }
+.edit-only { display: none !important; }
+.edit-toggle:checked ~ .edit-only { display: inline-block !important; }
