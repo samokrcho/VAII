@@ -50,16 +50,34 @@ class DennikController extends BaseController
     }
 
     /**
-     * Zobrazí zoznam denníkov z databázy (voliteľne filtrovaný podľa mena postavy v parametri `q`).
+     * Zobrazí zoznam denníkov, ktoré smie používateľ vidieť, s filtrovaním podľa GET parametrov:
+     *  - `q`        – časť mena postavy alebo mena hráča,
+     *  - `povolani` – ID povolania, ktoré postava má,
+     *  - `zobrazit` – `moje` (vlastné denníky) alebo `ostatni` (denníky iných hráčov); len pre prihlásených.
      */
     public function index(Request $request): Response
     {
         $q = trim((string)$request->get('q'));
-        // zoznam obsahuje len denníky, ktoré smie aktuálny používateľ vidieť
+        $idPovolania = (int)$request->get('povolani');
+        $zobrazit = (string)$request->get('zobrazit');
+        $idPouzivatela = $this->pristup()->jePrihlaseny() ? $this->user->getIdentity()->getId() : null;
+
+        // zoznam obsahuje len denníky, ktoré smie aktuálny používateľ vidieť; filtre sa pridávajú ako parametrizované podmienky
         [$where, $params] = $this->pristup()->podmienkaZoznamu();
         if ($q !== '') {
-            $where .= ' AND meno_postavy LIKE ?';
-            $params[] = '%' . $q . '%';
+            $like = '%' . addcslashes($q, '\\%_') . '%';
+            $where .= ' AND (meno_postavy LIKE ? OR id_pouzivatel IN (SELECT id_pouzivatel FROM pouzivatel WHERE meno LIKE ?))';
+            array_push($params, $like, $like);
+        }
+        if ($idPovolania > 0) {
+            $where .= ' AND id_dennik IN (SELECT id_dennik FROM dennik_povolanie WHERE id_povolanie = ? AND uroven > 0)';
+            $params[] = $idPovolania;
+        }
+        if ($idPouzivatela !== null && in_array($zobrazit, ['moje', 'ostatni'], true)) {
+            $where .= $zobrazit === 'moje' ? ' AND id_pouzivatel = ?' : ' AND id_pouzivatel <> ?';
+            $params[] = $idPouzivatela;
+        } else {
+            $zobrazit = '';
         }
         $zaznamy = Dennik::getAll($where, $params, 'upraveny DESC');
 
@@ -72,12 +90,13 @@ class DennikController extends BaseController
             $hraci[$u->idPouzivatel] = $u->meno;
         }
         $nazvyPovolani = [];
-        foreach (Povolanie::getAll() as $p) {
+        foreach (Povolanie::getAll(orderBy: 'id_povolanie') as $p) {
             $nazvyPovolani[$p->idPovolanie] = $p->nazov;
         }
+        // povolania každého denníka od najvyššej úrovne
         $povolaniaDennika = [];
-        foreach (DennikPovolanie::getAll('uroven > 0', [], 'uroven DESC') as $dp) {
-            $povolaniaDennika[$dp->idDennik][] = $dp;
+        foreach (DennikPovolanie::getAll('uroven > 0', [], 'uroven DESC, id_povolanie') as $dp) {
+            $povolaniaDennika[$dp->idDennik][] = ['nazov' => $nazvyPovolani[$dp->idPovolanie] ?? '', 'uroven' => (int)$dp->uroven];
         }
 
         $denniky = [];
@@ -87,12 +106,19 @@ class DennikController extends BaseController
                 'id' => $d->idDennik,
                 'jmeno' => $d->menoPostavy,
                 'rasa' => $rasy[$d->idRasa] ?? '',
-                'povolani' => $povolania ? ($nazvyPovolani[$povolania[0]->idPovolanie] ?? '') : 'bez povolání',
-                'uroven' => array_sum(array_map(fn($dp) => $dp->uroven, $povolania)),
+                'povolani' => $povolania,
+                'uroven' => array_sum(array_column($povolania, 'uroven')),   // úroveň postavy = súčet úrovní povolaní
                 'hrac' => $hraci[$d->idPouzivatel] ?? '',
+                'verejny' => (bool)$d->jeVerejny,
             ];
         }
-        return $this->html(['denniky' => $denniky, 'q' => $q]);
+        return $this->html([
+            'denniky' => $denniky,
+            'q' => $q,
+            'povolaniaVyber' => $nazvyPovolani,
+            'idPovolania' => $idPovolania,
+            'zobrazit' => $zobrazit,
+        ]);
     }
 
     /**

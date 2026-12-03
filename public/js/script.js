@@ -6,6 +6,7 @@
  */
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('form[data-validate]').forEach(initFormValidation);
+    initLiveFilter();
 
     const form = document.getElementById('dennik-form');
     if (!form) {
@@ -323,4 +324,46 @@ function initPovolania(form) {
     // seznam se zavře klikem mimo něj nebo klávesou Escape
     document.addEventListener('click', (event) => event.target.closest('.class-cell--job, .abilities__list li') || closePickers());
     document.addEventListener('keydown', (event) => event.key === 'Escape' && closePickers());
+}
+
+/* ------------------------------------------------------------------ 4) živé filtrování seznamu deníků (AJAX) */
+// Při psaní a změně filtru se na pozadí načte stejná stránka s parametry a vymění se jen seznam deníků.
+// Bez JavaScriptu funguje filtr jako obyčejný GET formulář.
+function initLiveFilter() {
+    const form = document.getElementById('filtr-deniku');
+    const list = document.getElementById('seznam-deniku');
+    if (!form || !list) {
+        return;
+    }
+    let timer = null;
+    let controller = null;
+
+    const load = async () => {
+        const url = `${form.action.split('?')[0]}?${new URLSearchParams(new FormData(form))}`;
+        controller?.abort();                       // starší nedokončený dotaz se zahodí
+        controller = new AbortController();
+        try {
+            const response = await fetch(url, { signal: controller.signal, headers: { 'X-Requested-With': 'fetch' } });
+            const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const fresh = html.getElementById('seznam-deniku');
+            if (!response.ok || !fresh) {
+                throw new Error('bad response');
+            }
+            list.innerHTML = fresh.innerHTML;
+            history.replaceState(null, '', url);   // adresa zůstává sdílitelná
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                form.submit();                     // při chybě se použije klasické odeslání
+            }
+        }
+    };
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        load();
+    });
+    form.addEventListener('input', (event) => {
+        clearTimeout(timer);
+        timer = setTimeout(load, event.target.type === 'search' ? 250 : 0);   // psaní se zpožďuje, výběr hned
+    });
 }

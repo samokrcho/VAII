@@ -545,6 +545,7 @@ ul, ol { list-style: none; }
 .diary__meta strong { font-size: 22px; font-weight: 600; }
 .diary__meta .fst-italic { font-size: 17px; }
 .diary__meta small { margin-top: 2px; font: 400 12px var(--font-ui); color: #3a3a38; }
+.diary__jobs { margin-top: 4px; font-size: 16px; line-height: 1.3; }
 
 @media (max-width: 575.98px) {
     .diaries { padding-top: 24px; }
