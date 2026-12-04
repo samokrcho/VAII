@@ -123,7 +123,9 @@ $vlastnostiDefault = ['telo' => 5, 'dusa' => 5, 'vplyv' => 6];   // spolu 16
                                        data-min="<?= (int)$zs->minimalnaUroven ?>"<?= in_array((int)$zs->idSchopnost, $vybrane, true) ? ' checked' : '' ?>>
                                 <label class="form-check-label" for="zs<?= (int)$zs->idSchopnost ?>">
                                     <?= e($zs->nazov) ?> <small class="text-muted">(<?= e($nazvy[$zs->vlastnost] ?? $zs->vlastnost) ?> · od úrovně <?= (int)$zs->minimalnaUroven ?>)</small>
-                                    <?php if ($zs->citat) : ?><small class="d-block fst-italic text-muted"><?= e($zs->citat) ?></small><?php endif; ?>
+                                    <?php if ($zs->citat) : ?>
+                                        <small class="d-block fst-italic text-muted"><?= e($zs->citat) ?></small>
+                                    <?php endif; ?>
                                 </label>
                             </div>
                         <?php endforeach; ?>
