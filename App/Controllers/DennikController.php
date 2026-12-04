@@ -521,8 +521,8 @@ class DennikController extends BaseController
     }
 
     /**
-     * Spracuje formulár (POST): overí vstup, uloží denník (a prípadne jeho prvé povolanie) a presmeruje na detail.
-     * Pri chybe znova zobrazí formulár s hláškami a vyplnenými hodnotami.
+     * Spracuje formulár (POST): pravidlá overí {@see Dennik::overNovy()}, pri chybe sa formulár zobrazí znova
+     * s hláškami a vyplnenými hodnotami, inak sa denník uloží a používateľ ide na jeho detail.
      */
     public function store(Request $request): Response
     {
@@ -530,58 +530,12 @@ class DennikController extends BaseController
             return $this->redirect($this->url('dennik.create'));
         }
 
-        $meno = trim((string)$request->post('menoPostavy'));
-        $idRasa = (int)$request->post('idRasa');
-        $idRasovaSchopnost = (int)$request->post('idRasovaSchopnost');
-        $idPovolanie = (int)$request->post('idPovolanie');
-        $uroven = (int)$request->post('uroven');
-
-        $errors = [];
-        if ($meno === '' || mb_strlen($meno) > 120) {
-            $errors['menoPostavy'] = 'Zadej jméno postavy (nejvýše 120 znaků).';
-        }
-        $rasa = $idRasa > 0 ? Rasa::getOne($idRasa) : null;
-        if ($rasa === null) {
-            $errors['idRasa'] = 'Vyber rasu.';
-        }
-        $rasovaSchopnost = $idRasovaSchopnost > 0 ? RasovaSchopnost::getOne($idRasovaSchopnost) : null;
-        if ($rasovaSchopnost === null) {
-            $errors['idRasovaSchopnost'] = 'Vyber rasovou schopnost.';
-        } elseif ($rasa !== null && $rasovaSchopnost->idRasa !== (int)$rasa->idRasa) {
-            // rasová schopnosť musí patriť k vybranej rase (kontroluje aj cudzí kľúč v DB)
-            $errors['idRasovaSchopnost'] = 'Rasová schopnost neodpovídá vybrané rase.';
-        }
-        if ($idPovolanie > 0) {
-            if (Povolanie::getOne($idPovolanie) === null) {
-                $errors['idPovolanie'] = 'Neznámé povolání.';
-            } elseif ($uroven < 1 || $uroven > 5) {
-                $errors['uroven'] = 'Úroveň musí být 1 až 5.';
-            }
-        }
-
+        [$data, $errors] = Dennik::overNovy($request->post());
         if ($errors) {
             return $this->html($this->formData($errors, $request->post()), 'create');
         }
 
-        $dennik = new Dennik();
-        $dennik->idPouzivatel = $this->user->getId();   // vlastníkom je prihlásený používateľ
-        $dennik->menoPostavy = $meno;
-        $dennik->idRasa = (int)$rasa->idRasa;
-        $dennik->idRasovaSchopnost = (int)$rasovaSchopnost->idRasovaSchopnost;
-        $dennik->jeVerejny = $request->post('jeVerejny') ? 1 : 0;
-        // 15 bodov zdatnosti rozdelených rovnomerne (5/5/5), zdroje sú na začiatku plné
-        $dennik->telo = $dennik->teloMax = $dennik->dusa = $dennik->dusaMax = $dennik->vplyv = $dennik->vplyvMax = 5;
-        $dennik->vytvoreny = $dennik->upraveny = date('Y-m-d H:i:s');
-        $dennik->save();
-
-        if ($idPovolanie > 0) {
-            $dp = new DennikPovolanie();
-            $dp->idDennik = (int)$dennik->idDennik;
-            $dp->idPovolanie = $idPovolanie;
-            $dp->uroven = $uroven;
-            $dp->save();
-        }
-
+        $dennik = Dennik::vytvorNovy($this->user->getIdentity()->getId(), $data);   // vlastníkom je prihlásený používateľ
         return $this->redirect($this->url('dennik.detail', ['id' => $dennik->idDennik]));
     }
 
@@ -598,6 +552,7 @@ class DennikController extends BaseController
             'rasy' => Rasa::getAll(orderBy: 'id_rasa'),
             'rasoveSchopnosti' => RasovaSchopnost::getAll(orderBy: 'id_rasa, id_rasova_schopnost'),
             'povolania' => Povolanie::getAll(orderBy: 'id_povolanie'),
+            'schopnostiPovolani' => ZvlastnaSchopnost::getAll(orderBy: 'id_povolanie, minimalna_uroven, id_schopnost'),
             'errors' => $errors,
             'old' => $old,
         ];

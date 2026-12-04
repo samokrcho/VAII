@@ -7,6 +7,10 @@
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('form[data-validate]').forEach(initFormValidation);
     initLiveFilter();
+    const novy = document.getElementById('novy-dennik');
+    if (novy) {
+        initNovyDennik(novy);
+    }
 
     const form = document.getElementById('dennik-form');
     if (!form) {
@@ -63,11 +67,13 @@ function initBoxes(form) {
         const boxes = [...group.querySelectorAll('input[type=checkbox]')];
         const max = Number(group.dataset.max) || 0;
 
-        // zaškrtne prvních n políček (zleva), ostatní zruší; políčka nad maximem se nikdy nezaškrtnou
+        let current = boxes.filter((b) => b.checked && !b.disabled).length;
+
+        // nastaví prvních n políček (zleva) jako aktivní; políčka nad maximem se nikdy nezaškrtnou
         const setValue = (n) => {
-            const value = Math.max(0, Math.min(n, max));
+            current = Math.max(0, Math.min(n, max));
             boxes.forEach((box, i) => {
-                box.checked = i < value;
+                box.checked = i < current;
             });
         };
 
@@ -77,12 +83,12 @@ function initBoxes(form) {
                     event.preventDefault();
                     return;
                 }
-                const active = boxes.filter((b) => b.checked).length;
-                // klik na poslední aktivní políčko ho ubere, jinak se aktivní počet nastaví na pozici kliknutí
-                setValue(active === i + 1 && box.checked ? i : i + 1);
+                // klik na poslední aktivní políčko ho odebere (lze tak dojít až na 0), jinak se nastaví počet na pozici kliknutí.
+                // Vychází se z uložené hodnoty, protože prohlížeč už stav políčka přepnul.
+                setValue(current === i + 1 ? i : i + 1);
             });
         });
-        setValue(boxes.filter((b) => b.checked).length);
+        setValue(current);
     });
 }
 
@@ -366,4 +372,130 @@ function initLiveFilter() {
         clearTimeout(timer);
         timer = setTimeout(load, event.target.type === 'search' ? 250 : 0);   // psaní se zpožďuje, výběr hned
     });
+}
+
+/* ------------------------------------------------------------------ 5) formulář nového deníku */
+// Rasová schopnost podle rasy, počítadla bodů vlastností a úrovní povolání a výběr schopností podle úrovně povolání.
+// Server všechna pravidla kontroluje znovu (NovyDennik::over).
+function initNovyDennik(form) {
+    const totalAttributes = Number(form.dataset.vlastnostiSpolu);
+    const totalLevels = Number(form.dataset.urovneSpolu);
+    const raceSelect = form.querySelector('#idRasa');
+    const abilitySelect = form.querySelector('#idRasovaSchopnost');
+    const attributeInputs = [...form.querySelectorAll('[data-vlastnost]')];
+    const jobRows = [...form.querySelectorAll('li[data-povolanie]')];
+    const groups = [...form.querySelectorAll('[data-skupina]')];
+    const sum = (inputs) => inputs.reduce((total, input) => total + (Number(input.value) || 0), 0);
+
+    // 1) rasová schopnost – zobrazí se jen schopnosti vybrané rasy
+    const updateRace = () => {
+        [...abilitySelect.options].forEach((option) => {
+            const show = !option.dataset.rasa || option.dataset.rasa === raceSelect.value;
+            option.hidden = !show;
+            option.disabled = !show;
+            if (!show && option.selected) {
+                abilitySelect.value = '';
+            }
+        });
+        // rasová schopnost se nabízí až po výběru rasy
+        form.querySelector('#rasova-schopnost-box').hidden = !raceSelect.value;
+        abilitySelect.options[0].textContent = '– vyber rasovou schopnost –';
+        const chosen = abilitySelect.selectedOptions[0];
+        form.querySelector('#rs-help').textContent = chosen && chosen.dataset.popis ? chosen.dataset.popis : 'Nabízí se jen schopnosti vybrané rasy.';
+    };
+
+    // 2) vlastnosti – počítadlo rozdělených bodů
+    const updateAttributes = () => {
+        const total = sum(attributeInputs);
+        const counter = form.querySelector('#vlastnosti-soucet');
+        counter.textContent = total;
+        counter.className = total === totalAttributes ? 'text-success' : 'text-danger';
+    };
+
+    // 3) povolání a 4) schopnosti – kroky − / + a omezení výběru podle úrovně
+    const updateJobs = () => {
+        const left = totalLevels - sum(jobRows.map((row) => row.querySelector('[data-uroven]')));
+        form.querySelector('#urovne-zbyva').textContent = left;
+        jobRows.forEach((row) => {
+            const input = row.querySelector('[data-uroven]');
+            row.querySelector('[data-krok="-1"]').disabled = Number(input.value) <= 0;
+            row.querySelector('[data-krok="1"]').disabled = left <= 0;
+        });
+
+        groups.forEach((group) => {
+            const level = Number(form.querySelector(`li[data-povolanie="${group.dataset.skupina}"] [data-uroven]`).value);
+            const boxes = [...group.querySelectorAll('input[type=checkbox]')];
+            group.hidden = level === 0;
+            // schopnost nad úrovní povolání ani přebývající výběr nezůstanou zaškrtnuté
+            boxes.forEach((box) => {
+                box.checked = box.checked && level > 0 && Number(box.dataset.min) <= level;
+            });
+            boxes.filter((box) => box.checked).slice(level).forEach((box) => {
+                box.checked = false;
+            });
+            const chosen = boxes.filter((box) => box.checked).length;
+            boxes.forEach((box) => {
+                box.disabled = Number(box.dataset.min) > level || (!box.checked && chosen >= level);
+            });
+            group.querySelector('[data-vybrano]').textContent = chosen;
+            group.querySelector('[data-limit]').textContent = level;
+        });
+        form.querySelector('#schopnosti-napoveda').hidden = totalLevels - left > 0;
+    };
+
+    jobRows.forEach((row) => row.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-krok]');
+        if (!button) {
+            return;
+        }
+        const input = row.querySelector('[data-uroven]');
+        input.value = Math.max(0, Math.min(totalLevels, Number(input.value) + Number(button.dataset.krok)));
+        updateJobs();
+    }));
+    raceSelect.addEventListener('change', updateRace);
+    abilitySelect.addEventListener('change', updateRace);
+    attributeInputs.forEach((input) => input.addEventListener('input', updateAttributes));
+    form.addEventListener('change', (event) => event.target.type === 'checkbox' && updateJobs());
+
+    // kontrola před odesláním: sečtené body, úrovně a počty schopností
+    form.addEventListener('submit', (event) => {
+        const problems = [];
+        if (sum(attributeInputs) !== totalAttributes) {
+            problems.push(`Vlastnosti musí dávat dohromady ${totalAttributes} bodů.`);
+        }
+        if (attributeInputs.some((input) => !(input.value >= 1 && input.value <= 10))) {
+            problems.push('Každá vlastnost musí mít 1 až 10 bodů.');
+        }
+        if (sum(jobRows.map((row) => row.querySelector('[data-uroven]'))) !== totalLevels) {
+            problems.push(`Rozděl přesně ${totalLevels} úrovně povolání.`);
+        }
+        groups.filter((group) => !group.hidden).forEach((group) => {
+            const limit = Number(group.querySelector('[data-limit]').textContent);
+            if (group.querySelectorAll('input:checked').length !== limit) {
+                problems.push(`Vyber ${limit} ${limit === 1 ? 'schopnost' : 'schopnosti'} pro povolání ${group.querySelector('h3').firstChild.textContent.trim()}.`);
+            }
+        });
+        if (!form.querySelector('#menoPostavy').value.trim() || !raceSelect.value || !abilitySelect.value) {
+            problems.push('Vyplň jméno postavy, rasu a rasovou schopnost.');
+        }
+
+        let box = form.querySelector('#klient-chyby');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'klient-chyby';
+            box.className = 'alert alert-danger';
+            box.setAttribute('role', 'alert');
+            form.querySelector('button[type=submit]').closest('div').before(box);
+        }
+        box.hidden = problems.length === 0;
+        box.innerHTML = problems.map((text) => `<div>${text}</div>`).join('');
+        if (problems.length) {
+            event.preventDefault();
+            box.scrollIntoView({ block: 'center' });
+        }
+    });
+
+    updateRace();
+    updateAttributes();
+    updateJobs();
 }
