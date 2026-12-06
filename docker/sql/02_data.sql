@@ -8,7 +8,7 @@
 SET NAMES utf8mb4;
 
 -- Testovacie účty (heslá sú uložené ako bcrypt hash, nie ako text):
---   admin / admin123  (rola admin)   gm / gm123456  (rola gm)   hrac / user1234  (rola user)
+
 INSERT INTO pouzivatel (meno, email, heslo_hash, rola) VALUES
  ('admin', 'admin@example.com', '$2y$10$KfzbOV6qyabct4STKkTWB.Pez0xnu72SBJHIvnsVf9b3Th.eEtXNa', 'admin'),
  ('gm',    'gm@example.com',    '$2y$10$UT6WVFfQpHNMzzKbOckmaO4jrEKBHc/0.6/MdPnrQLkZWhYvOjvnO', 'gm'),

@@ -12,8 +12,8 @@ Existujú správcovia denníkov na podobné hry (ako Dungeons and dragons), ale 
 Používatelia:
   - guest - neprihlásený používateľ si bude môcť prezerať verejné denníky vytvorené inými používateľmi a bude mať prístup k pravidlám herných postáv
   - user - prihlásený používateľ si bude môcť vytvoriť a spravovať vlastné denníky postáv + guest
-  - GM (game master) - vie získať prítup k správe denníkov používateľov, ktorí mu dajú na to povolenie (pre jednoduchý prístup k postavám danej hry) + user
-  - admin - má prístup ku všetkým denníkom + GM
+  - gm (game master) - dokáže vidieť aj private denníky iných používateľov + user
+  - admin - vidí a vie upravovať všetky denníky + gm
 
 ## Prípady použitia podľa rolí
 Guest: vie si prezerať denníky, nevie ich však vytvoriť
@@ -51,3 +51,6 @@ Základné funkcie:
 Rozširujúce funkcie:
   - animácie
   - prístup k jednotlačítkovému hodu kockou s automatickým pripočítaním všetkých relevantných hodnôt
+
+## Testovacie účty
+--   admin / admin123  (rola admin)   gm / gm123456  (rola gm)   hrac / user1234  (rola user)
