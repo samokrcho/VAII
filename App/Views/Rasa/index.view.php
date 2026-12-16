@@ -21,7 +21,9 @@ $atributy = ['telo' => 'Tělo', 'duse' => 'Duše', 'vliv' => 'Vliv'];
                     <div class="race-head__text">
                         <p class="fst-italic"><?= e($rasa->popis ?? '') ?></p>
                         <?php foreach (preg_split('/\R{2,}/', trim($rasa->text ?? '')) as $odsek) : ?>
-                            <?php if ($odsek !== '') : ?><p><?= e($odsek) ?></p><?php endif; ?>
+                            <?php if ($odsek !== '') : ?>
+                                <p><?= e($odsek) ?></p>
+                            <?php endif; ?>
                         <?php endforeach; ?>
                     </div>
                     <?php if ($rasa->obrazok()) : ?>
