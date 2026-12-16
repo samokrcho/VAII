@@ -229,10 +229,10 @@ $vybavenie = array_pad($vybavenie, max(15, count($vybavenie)), ['', '', '']);
                             <div class="clip clip--<?= $klic ?>" data-scale="<?= $klic ?>" role="slider" tabindex="0"
                                  aria-label="<?= e($nazov) ?>" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
                                 <svg class="clip__part clip__back" viewBox="0 0 78 26" aria-hidden="true" focusable="false">
-                                    <path d="M26 3.5H14a9.5 9.5 0 0 0 0 19h12M26 8.5H15.5a4.5 4.5 0 0 0 0 9H26"/>
+                                    <path d="M 26 2 H 68 a 11 11 0 0 1 0 22 H 30"/>
                                 </svg>
                                 <svg class="clip__part clip__front" viewBox="0 0 78 26" aria-hidden="true" focusable="false">
-                                    <path d="M26 3.5h42a9.5 9.5 0 0 1 0 19H26"/>
+                                    <path d="M 26 2 H 14 a 9.5 9.5 0 0 0 0 19 H 68 a 8.5 8.5 0 0 0 0 -16 H 30"/>
                                 </svg>
                             </div>
                         <?php endforeach; ?>
@@ -265,7 +265,7 @@ $vybavenie = array_pad($vybavenie, max(15, count($vybavenie)), ['', '', '']);
                                         <li>
                                             <input class="line" type="text" name="vybavenie[<?= $i ?>][a]" aria-label="Vybavení <?= $i + 1 ?>" value="<?= e($v[0]) ?>">
                                             <input class="line" type="text" name="vybavenie[<?= $i ?>][b]" aria-label="Vybavení <?= $i + 1 ?> – doplněk" value="<?= e($v[1]) ?>">
-                                            <input class="line" type="text" name="vybavenie[<?= $i ?>][c]" aria-label="Vybavení <?= $i + 1 ?> – poznámka" value="<?= e($v[2]) ?>">
+                                            <input class="line" type="text" name="vybavenie[<?= $i ?>][c]" maxlength="1" aria-label="Vybavení <?= $i + 1 ?> – naložení (L, S nebo T)" value="<?= e($v[2]) ?>">
                                         </li>
                                     <?php endforeach; ?>
                                 </ul>

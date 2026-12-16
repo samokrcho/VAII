@@ -1,39 +1,67 @@
 /* ==========================================================================
-   Dračí Doupě II – vlastní styly nad Bootstrapem 5
-   Společný soubor pro dennik.html a dennik_list.html.
-   (Načítá se až po Bootstrapu, proto přepisuje jeho výchozí hodnoty.)
+   Dračí Doupě II – Správca denníkov: vlastné štýly nad Bootstrapom 5
+
+   Súbor sa načíta až po Bootstrape, preto prepisuje jeho predvolené hodnoty.
+   Rozdelenie (zhora dole):
+     1. Definície (farby, písma)
+     2. Základ stránky
+     3. Hlavička (navigácia, prihlásený používateľ)
+     4. Úvodná stránka
+     5. Zoznam denníkov
+     6. Denník postavy
+          6.1 List (papier) a jednotka rozmeru --px
+          6.2 Režim úprav a vstupné polia
+          6.3 Ľavý list: hlavička, vlastnosti, povolania, zvláštne schopnosti
+          6.4 Stupnice Ohrozenie / Výhoda a spony
+          6.5 Pravý list: peniaze, vybavenie, poznámky
+          6.6 Dekorácia (meč) a dialóg výberu schopnosti
+     7. Informačné stránky (Rasy, Povolania) a formuláre
    ========================================================================== */
 
+
+/* ==========================================================================
+   1. DEFINÍCIE
+   ========================================================================== */
 :root {
+    /* farby papiera a textu */
     --ink: #1f1f1f;
     --paper: #f5f4f0;
     --paper-border: #9c9994;
-    --rule: #7a7a7a;
+    --rule: #7a7a7a;                  /* farba písacích liniek */
     --header-bg: #fafaf9;
     --header-border: #deddda;
     --nav-ink: #454440;
 
+    /* písma: text, ovládacie prvky, nadpis v štýle fraktúry */
     --font-text: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
     --font-ui: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-logo: "UnifrakturCook", "Old English Text MT", Georgia, serif;
 }
 
+/* ==========================================================================
+   2. ZÁKLAD STRÁNKY
+   ========================================================================== */
 body {
     min-width: 320px;
     color: var(--ink);
     font-family: var(--font-text), serif;
 }
 
+/* nadpisy, odseky a zoznamy bez predvolených odsadení a odrážok */
 h1, h2, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 
-/* ---------- Hlavička (Bootstrap navbar) ---------- */
+
+/* ==========================================================================
+   3. HLAVIČKA
+   ========================================================================== */
 .site-header {
     background: var(--header-bg);
     border-bottom: 1px solid var(--header-border);
     font-family: var(--font-ui), serif;
 }
 
+/* Bootstrap navbar sa ladí cez jeho vlastné premenné */
 .site-header .navbar {
     --bs-navbar-padding-y: 0.75rem;
     --bs-navbar-color: var(--nav-ink);
@@ -47,6 +75,7 @@ ul, ol { list-style: none; }
 .site-header .navbar-brand { font-size: 18px; font-weight: 600; }
 .site-header .nav-link { font-size: 14px; font-weight: 500; }
 
+/* štvorcová značka pred názvom aplikácie */
 .brand__mark {
     display: grid;
     place-items: center;
@@ -58,459 +87,45 @@ ul, ol { list-style: none; }
     font-size: 14px;
 }
 
-.user { display: block; width: 40px; height: 40px; border-radius: 50%; }
-.user:hover { background: #ecebe8; }
-.user img { display: block; }
+/* prihlásený používateľ (meno + odhlásenie) alebo odkazy na prihlásenie a registráciu */
+.account { font-family: var(--font-ui), sans-serif; }
+.account__name { color: var(--nav-ink); font-weight: 600; }
 
-/* na mobilu se rozbalené menu zobrazí pod hlavičkou */
-@media (max-width: 767.98px) {
+/* na mobile sa rozbalené menu zobrazí pod hlavičkou */
+@media (max-width: 767.99px) {
     .site-header .navbar-collapse { padding: 0.25rem 0 0.5rem; }
     .site-header .nav-link { padding: 0.65rem 0; border-top: 1px solid #efeeeb; font-size: 15px; }
 }
 
-/* ---------- Stránka: deník postavy ---------- */
-.document { background: #fff; }
 
-.edit-button { font-family: var(--font-ui), serif; }
-.edit-button__edit { display: none; }
-.edit-toggle:checked ~ .edit-button .edit-button__view { display: none; }
-.edit-toggle:checked ~ .edit-button .edit-button__edit { display: inline; }
-/* tlačidlo "Uložit" je vidět jen v režimu úprav; pole, která se neukládají, zůstávají jen k prohlížení */
-.edit-submit { display: none; font-family: var(--font-ui), serif; }
-.edit-toggle:checked ~ .edit-submit { display: inline-block; }
-.sheet input[readonly], .sheet .ro input { pointer-events: none !important; }
+/* ==========================================================================
+   4. ÚVODNÁ STRÁNKA
+   ========================================================================== */
+.home { background: var(--paper); }
+.home__hero { margin-bottom: 2.5rem; }
+.home__title { display: flex; align-items: baseline; justify-content: center; gap: .6rem; margin: 0 0 .5rem; font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: 1.1; }
+.home__lead { font-size: 1.3rem; font-style: italic; margin: 0; }
+.home__section { margin-bottom: 1.75rem; }
+.home__section h2, .home__card h2 { font-size: 1.6rem; font-weight: 600; margin-bottom: .6rem; }
+.home__section p, .home__section li { font-size: 1.15rem; max-width: 70ch; }
+.home__card { padding: 1.25rem 1.5rem; border: 1px solid var(--paper-border); border-radius: .5rem; background: #fff; margin-bottom: 1.5rem; }
+.home__card--pdf p { font-size: 1.1rem; }
+.home__links li { padding: .5rem 0; border-bottom: 1px solid var(--header-border); font-size: 1.1rem; }
+.home__links li:last-child { border-bottom: 0; }
+.home__links a { color: var(--ink); }
 
-/* ---------- List (papier) ---------- */
-.page {
-    position: relative;
-    isolation: isolate;               /* sponky se řadí pod / nad list jen uvnitř stránky */
-    container-type: inline-size;      /* odtud se odvozuje měřítko listu */
-    width: min(760px, 100%);
-    margin-inline: auto;
-}
 
-/* od "lg" jsou listy vedle sebe – přisunout je ke středu */
-@media (min-width: 992px) {
-    .page-col:first-child .page { margin-right: 0; }
-    .page-col:last-child  .page { margin-left: 0; }
-}
-
-.sheet {
-    --px: calc(100cqw / 760);         /* 1 jednotka návrhu */
-
-    position: relative;
-    z-index: 1;
-    min-height: 0;
-    overflow: clip;
-    padding: 0 calc(57.34 * var(--px)) 0 calc(59.06 * var(--px));
-    border: max(1px, calc(1.342 * var(--px))) solid var(--paper-border);
-    border-radius: calc(25.166 * var(--px));
-    background: var(--paper);
-    box-shadow: inset 0 0 calc(25.166 * var(--px)) var(--px) rgba(51, 48, 43, 0.18);
-    font-size: calc(25.166 * var(--px));
-    line-height: normal;
-    transition: box-shadow 180ms ease;
-}
-
-.sheet--front { aspect-ratio: 760 / 1008.3; }
-.sheet--back  { aspect-ratio: 760 / 1003.3; }
-
-/* v režimu úprav se kolem listů zobrazí světlý rámeček */
-.edit-toggle:checked ~ .pages .sheet {
-    box-shadow:
-            inset 0 0 calc(25.166 * var(--px)) var(--px) rgba(51, 48, 43, 0.18),
-            0 0 0 3px rgba(44, 44, 44, 0.16);
-}
-
-.sheet h1,
-.sheet h2 {
-    font-size: inherit;
-    font-weight: 400;
-    line-height: normal;
-}
-
-/* Políčka: mimo režim úprav jen k prohlížení */
-.sheet input,
-.sheet textarea { pointer-events: none; }
-.edit-toggle:checked ~ .pages .sheet input,
-.edit-toggle:checked ~ .pages .sheet textarea { pointer-events: auto; }
-
-/* psací linka (vyplnitelná) */
-.line,
-.plain {
-    display: block;
-    min-width: 0;
-    padding: 0 calc(2 * var(--px));
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    font-size: calc(20 * var(--px));
-    outline: 0;
-}
-
-.line {
-    width: 100%;
-    border-bottom: calc(0.922 * var(--px)) solid var(--rule);
-}
-
-.plain { width: 100%; }
-
-.line:focus,
-.plain:focus,
-.notes textarea:focus { background: rgba(255, 255, 255, 0.55); }
-
-/* čtvercová políčka */
-.boxes {
-    display: flex;
-    gap: calc(5.02 * var(--px));
-}
-
-.boxes input {
-    appearance: none;
-    -webkit-appearance: none;
-    flex: none;
-    width: calc(16.78 * var(--px));
-    height: calc(16.78 * var(--px));
-    margin: 0;
-    border: calc(1.342 * var(--px)) solid var(--ink);
-    border-radius: 0;
-    background: transparent;
-    cursor: pointer;
-}
-.boxes input:checked { background: var(--ink); }
-.boxes input:focus-visible { outline: calc(2 * var(--px)) solid #8a8a86; outline-offset: calc(2 * var(--px)); }
-
-.boxes--narrow { gap: calc(3.33 * var(--px)); }
-.boxes--narrow input { width: calc(10.07 * var(--px)); }
-
-/* ---------- Levý list: hlavička ---------- */
-.sheet__head {
-    position: relative;
-    height: calc(131.16 * var(--px));
-    padding-top: calc(43.96 * var(--px));
-}
-
-.sheet__head h1 {
-    font-size: calc(35.232 * var(--px));
-    font-weight: 600;
-}
-
-.logo {
-    position: absolute;
-    top: calc(37.25 * var(--px));
-    right: calc(-6 * var(--px));
-    width: calc(90 * var(--px));
-    text-align: center;
-    font-family: var(--font-logo), serif;
-    font-weight: 700;
-    font-size: calc(33.554 * var(--px));
-    line-height: normal;
-}
-
-.logo__word { display: block; height: calc(25.16 * var(--px)); }
-
-.logo__num {
-    display: block;
-    margin-top: calc(5.04 * var(--px));
-    font-family: var(--font-text), serif;
-    font-size: calc(25.166 * var(--px));
-    font-weight: 600;
-}
-
-/* ---------- Levý list: Vlastnosti ---------- */
-.traits { position: relative; }
-
-.identity {
-    display: flex;
-    height: calc(35.3 * var(--px));
-    font-size: calc(23.488 * var(--px));
-}
-
-.identity h2 {
-    flex: 0 0 calc(229.6 * var(--px));
-    padding-left: calc(1.68 * var(--px));
-}
-
-.identity__field {
-    display: flex;
-    align-items: flex-start;
-    min-width: 0;
-}
-.identity__field:first-of-type { flex: 0 0 calc(226 * var(--px)); }
-.identity__field:last-of-type  { flex: 1; }
-.identity__field .plain { height: calc(26 * var(--px)); margin-left: calc(6 * var(--px)); width: auto; flex: 1; }
-
-.attr {
-    display: grid;
-    grid-template-columns: calc(68.8 * var(--px)) calc(234.78 * var(--px)) calc(313.7 * var(--px));
-    height: calc(30.2 * var(--px));
-}
-
-.attr__name {
-    padding-left: calc(1.68 * var(--px));
-    font-style: italic;
-}
-
-.attr .boxes { margin-top: calc(8.4 * var(--px)); align-self: start; }
-
-.attr .line {
-    grid-column: 3;
-    width: 100%;
-    height: calc(26.8 * var(--px));
-    position: relative;
-    left: calc(13.42 * var(--px));      /* mezera mezi políčky a linkou */
-}
-
-.bonus { margin-top: calc(8.4 * var(--px)); }
-.bonus h2 { height: calc(26.8 * var(--px)); }
-.bonus .line { height: calc(23.5 * var(--px)); }
-
-/* ---------- Levý list: Povolání ---------- */
-.classes { margin-top: calc(1.7 * var(--px)); }
-
-.class-row {
-    display: grid;
-    grid-template-columns:
-    calc(285.2 * var(--px))
-    calc(5 * var(--px))
-    calc(241.6 * var(--px))
-    calc(11.8 * var(--px))
-    1fr;
-    height: calc(23.5 * var(--px));
-}
-
-.class-row--head { height: calc(25.1 * var(--px)); }
-.class-row--head .class-row__trait-title { grid-column: 3; }
-
-.class-cell {
-    display: flex;
-    align-items: flex-end;
-    min-width: 0;
-    height: 100%;
-    border-bottom: calc(0.922 * var(--px)) solid var(--rule);
-}
-
-.class-cell--job   { grid-column: 1; }
-.class-cell--trait { grid-column: 3; justify-content: space-between; }
-
-.class-cell .boxes { padding-bottom: 0; }
-
-.class-cell--job .plain {
-    flex: 0 0 calc(110.7 * var(--px));
-    width: calc(110.7 * var(--px));
-    height: 100%;
-}
-
-.class-cell--trait .plain {
-    flex: 1;
-    height: 100%;
-}
-
-.class-row__hint {
-    grid-column: 5;
-    align-self: end;
-    position: relative;
-    top: calc(-2.4 * var(--px));
-    font-size: calc(18.455 * var(--px));
-    font-style: italic;
-    white-space: nowrap;
-}
-.class-row__hint--small { font-size: calc(16.777 * var(--px)); }
-.class-row:nth-child(3) .class-row__hint { top: calc(-1.4 * var(--px)); }
-
-/* ---------- Levý list: Zvláštní schopnosti ---------- */
-.abilities { margin-top: calc(3.3 * var(--px)); }
-
-.abilities__head {
-    position: relative;
-    height: calc(30.72 * var(--px));
-}
-
-.abilities__col {
-    position: absolute;
-    top: calc(6.7 * var(--px));
-    font-size: calc(18.455 * var(--px));
-    font-style: italic;
-    white-space: nowrap;
-}
-.abilities__col--desc { left: calc(231.5 * var(--px)); }
-.abilities__col--act  { left: calc(523.4 * var(--px)); }
-.abilities__col--job  { left: calc(590.5 * var(--px)); }
-
-.abilities__body { position: relative; }
-
-.abilities__list li {
-    height: calc(22.98 * var(--px));
-    border-bottom: calc(0.922 * var(--px)) solid var(--rule);
-}
-.abilities__list .plain { height: 100%; }
-
-/* ---------- Stupnice na levém okraji (Ohrožení / Výhoda) ---------- */
-.scale {
-    position: absolute;
-    left: calc(-59.06 * var(--px));
-    top: 0;
-    width: calc(59.06 * var(--px));
-    height: 100%;
-    pointer-events: none;
-}
-
-.scale__nums {
-    position: absolute;
-    left: calc(22.15 * var(--px));
-    font-size: calc(20.132 * var(--px));
-    font-style: italic;
-    line-height: calc(22.7 * var(--px));
-}
-.scale__nums li::before { content: attr(data-n); }
-.scale__nums li { height: calc(22.7 * var(--px)); }
-
-.scale__label {
-    position: absolute;
-    left: calc(15.44 * var(--px));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: calc(28 * var(--px));
-    font-size: calc(21.81 * var(--px));
-    font-style: italic;
-    white-space: nowrap;
-}
-.scale__label > span { transform: rotate(-90deg); flex: none; }
-
-.scale--threat .scale__nums  { top: calc(1.5 * var(--px)); }
-.scale--threat .scale__label { top: calc(262.4 * var(--px)); height: calc(77 * var(--px)); }
-
-.scale--advantage .scale__nums  { top: calc(9.4 * var(--px)); }
-.scale--advantage .scale__label { top: calc(266.6 * var(--px)); height: calc(64 * var(--px)); }
-
-/* ---------- Dekorace dole (meč) ---------- */
-.sheet__foot {
-    position: absolute;
-    left: calc(59.06 * var(--px));
-    bottom: calc(7.7 * var(--px));
-    width: calc(639.16 * var(--px));
-    display: grid;
-    grid-template-columns:
-    calc(130.9 * var(--px))
-    calc(51.7 * var(--px))
-    calc(301.5 * var(--px))
-    calc(51.06 * var(--px))
-    calc(104 * var(--px));
-    height: calc(61 * var(--px));
-}
-
-.sword {
-    grid-column: 3;
-    display: block;
-    max-width: none;
-    width: calc(304.5 * var(--px));
-    height: calc(64 * var(--px));
-    margin: calc(-1.5 * var(--px)) 0 0 calc(-1.5 * var(--px));
-}
-
-.rule {
-    align-self: start;
-    margin-top: calc(29.73 * var(--px));
-    border-top: calc(1.342 * var(--px)) solid var(--rule);
-}
-.rule--left  { grid-column: 1; }
-.rule--right { grid-column: 5; }
-
-/* ---------- Pravý list ---------- */
-.money {
-    display: grid;
-    grid-template-columns:
-    calc(70.5 * var(--px))
-    calc(65.43 * var(--px))
-    calc(55.37 * var(--px))
-    calc(65.43 * var(--px))
-    calc(55.37 * var(--px))
-    calc(63.75 * var(--px))
-    calc(78.85 * var(--px))
-    calc(92.2 * var(--px))
-    calc(68.79 * var(--px));
-    align-items: start;
-    height: calc(25.17 * var(--px));
-    margin-top: calc(47.31 * var(--px));
-}
-
-.money__label { padding-left: 0; }
-.money .line { height: calc(25.17 * var(--px)); }
-
-.money__unit {
-    padding-top: calc(5.04 * var(--px));
-    padding-left: calc(3.27 * var(--px));
-    font-size: calc(20.132 * var(--px));
-    font-style: italic;
-    white-space: nowrap;
-}
-.money__unit:nth-of-type(2) { padding-left: calc(8.37 * var(--px)); }
-.money__unit:nth-of-type(3) { padding-left: calc(4.95 * var(--px)); }
-
-.equipment__head {
-    display: grid;
-    grid-template-columns: calc(406 * var(--px)) calc(117.4 * var(--px)) 1fr;
-    height: calc(32.37 * var(--px));
-    margin-top: calc(13.42 * var(--px));
-}
-
-.equipment__lst {
-    padding-top: calc(3.36 * var(--px));
-    font-size: calc(23.488 * var(--px));
-    font-style: italic;
-}
-
-.equipment__list li {
-    display: grid;
-    grid-template-columns:
-    calc(152.7 * var(--px))
-    calc(8.4 * var(--px))
-    calc(152.7 * var(--px))
-    calc(16.7 * var(--px))
-    calc(310.4 * var(--px));
-    height: calc(22.99 * var(--px));
-}
-.equipment__list .line { height: 100%; }
-.equipment__list .line:nth-child(1) { grid-column: 1; }
-.equipment__list .line:nth-child(2) { grid-column: 3; }
-.equipment__list .line:nth-child(3) { grid-column: 5; }
-
-.notes { margin-top: calc(13.7 * var(--px)); }
-.notes h2 { height: calc(22.3 * var(--px)); }
-
-.notes__body { position: relative; width: calc(640.9 * var(--px)); }
-
-.notes__rules li {
-    height: calc(22.99 * var(--px));
-    border-bottom: calc(0.922 * var(--px)) solid var(--rule);
-}
-
-.notes textarea {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0 calc(2 * var(--px));
-    border: 0;
-    resize: none;
-    outline: 0;
-    overflow: hidden;
-    background: transparent;
-    font-size: calc(20 * var(--px));
-    line-height: calc(22.99 * var(--px));
-}
-
-/* ---------- Stránka: seznam deníků ---------- */
+/* ==========================================================================
+   5. ZOZNAM DENNÍKOV
+   ========================================================================== */
 .diaries {
-    background:
-            url("../images/pozadie.png") center top / cover no-repeat,
-            #a7a7a7;
+    background: url("../images/pozadie.png") center top / cover no-repeat, #a7a7a7;
     padding: 31px 0 68px;
 }
 
 .diaries__inner { max-width: 1485px; }
 
+/* nadpis "Dračí Doupě II": fraktúra + rímska číslica */
 .diaries__title {
     display: flex;
     align-items: baseline;
@@ -524,8 +139,10 @@ ul, ol { list-style: none; }
 .diaries__fraktur { font-family: var(--font-logo), serif; font-weight: 700; }
 .diaries__roman   { font-family: var(--font-text), serif; font-weight: 600; }
 
+/* filter (vyhľadávanie, povolanie, moje denníky) */
 .diaries form { font-family: var(--font-ui), serif; }
 
+/* karta jedného denníka: obrázok + meno, hráč, rasa a zoznam povolaní */
 .diary { color: inherit; border-radius: 12px; }
 .diary:focus-visible { outline: 3px solid #2c2c2c; outline-offset: 4px; }
 
@@ -547,112 +164,295 @@ ul, ol { list-style: none; }
 .diary__meta small { margin-top: 2px; font: 400 12px var(--font-ui); color: #3a3a38; }
 .diary__jobs { margin-top: 4px; font-size: 16px; line-height: 1.3; }
 
-@media (max-width: 575.98px) {
+@media (max-width: 575.99px) {
     .diaries { padding-top: 24px; }
     .diary__meta strong { font-size: 18px; }
     .diary__meta .fst-italic { font-size: 15px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .diary__img, .sheet { transition: none; }
+
+/* ==========================================================================
+   6. DENNÍK POSTAVY
+   ========================================================================== */
+
+/* ---------- 6.1 List (papier) ---------- */
+
+/* pozadie hlavnej plochy s denníkom */
+.document { background: #fff; }
+
+/* .page = obal jedného listu; podľa jeho šírky (container query) sa škáluje celý obsah */
+.page {
+    position: relative;
+    isolation: isolate;               /* spony sa radia pod / nad list len v rámci tejto stránky */
+    container-type: inline-size;
+    width: min(760px, 100%);
+    margin-inline: auto;
 }
 
-/* ==========================================================================
-   Informační stránky (Rasy, Povolání) a formulář nového deníku
-   ========================================================================== */
-.info { background: var(--paper); }
-.info__title { font-family: var(--font-logo), serif; font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.4rem); margin-bottom: .5rem; }
-.info__lead { max-width: 60ch; margin-bottom: 2rem; font-size: 1.15rem; }
-.info__item { margin-bottom: 2.5rem; }
-.info__item > h2 { font-size: clamp(1.7rem, 4vw, 2.2rem); font-weight: 600; border-bottom: 1px solid var(--paper-border); padding-bottom: .25rem; margin-bottom: 1rem; }
-.info__sub { font-size: 1.3rem; font-weight: 600; margin: 1.25rem 0 .75rem; }
-.info__details { margin-bottom: .5rem; }
-.info__details summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; }
-.info__text { margin-top: .5rem; max-width: 80ch; }
-.trait { padding: .9rem 1rem; border: 1px solid var(--paper-border); border-radius: .5rem; background: #fff; }
-.trait h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: .35rem; }
-.trait h3 small { font-family: var(--font-ui), sans-serif; font-size: .7em; font-weight: 500; color: var(--nav-ink); }
-.trait__quote { font-style: italic; color: #4a4a47; margin-bottom: .5rem; }
-.trait__quote em { font-style: italic; }
-.trait__attr { font-weight: 400; }
-.info .form-label { font-family: var(--font-ui), sans-serif; font-weight: 500; }
+/* od "lg" sú listy vedľa seba – priblížia sa ku stredu */
+@media (min-width: 992px) {
+    .page-col:first-child .page { margin-right: 0; }
+    .page-col:last-child  .page { margin-left: 0; }
+}
 
-/* ==========================================================================
-   Úvodní stránka
-   ========================================================================== */
-.home { background: var(--paper); }
-.home__hero { margin-bottom: 2.5rem; }
-.home__title { display: flex; align-items: baseline; justify-content: center; gap: .6rem; margin: 0 0 .5rem; font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: 1.1; }
-.home__lead { font-size: 1.3rem; font-style: italic; margin: 0; }
-.home__section { margin-bottom: 1.75rem; }
-.home__section h2, .home__card h2 { font-size: 1.6rem; font-weight: 600; margin-bottom: .6rem; }
-.home__section p, .home__section li { font-size: 1.15rem; max-width: 70ch; }
-.home__card { padding: 1.25rem 1.5rem; border: 1px solid var(--paper-border); border-radius: .5rem; background: #fff; margin-bottom: 1.5rem; }
-.home__card--pdf p { font-size: 1.1rem; }
-.home__links li { padding: .5rem 0; border-bottom: 1px solid var(--header-border); font-size: 1.1rem; }
-.home__links li:last-child { border-bottom: 0; }
-.home__links a { color: var(--ink); }
+/* .sheet = samotný papier; 1 jednotka návrhu (760 px široký list) = --px */
+.sheet {
+    --px: calc(100cqw / 760);
 
-/* ==========================================================================
-   Vlastnosti: políčka nad maximem jsou přeškrtnutá a nedají se použít
-   ========================================================================== */
+    position: relative;
+    z-index: 1;                       /* nad zadnou polovicou spony */
+    overflow: clip;
+    padding: 0 calc(57.3 * var(--px)) 0 calc(59 * var(--px));
+    border: max(1px, calc(1.3 * var(--px))) solid var(--paper-border);
+    border-radius: calc(25.2 * var(--px));
+    background: var(--paper);
+    box-shadow: inset 0 0 calc(25.2 * var(--px)) var(--px) rgba(51, 48, 43, 0.18);
+    font-size: calc(25.2 * var(--px));
+    line-height: normal;
+    transition: box-shadow 180ms ease;
+}
+
+.sheet--front { aspect-ratio: 760 / 1008.3; }
+.sheet--back  { aspect-ratio: 760 / 1003.3; }
+
+.sheet h1,
+.sheet h2 {
+    font-size: inherit;
+    font-weight: 400;
+    line-height: normal;
+}
+
+/* ---------- 6.2 Režim úprav a vstupné polia ---------- */
+
+/*
+ * Režim úprav zapína skrytý checkbox .edit-toggle (#edit-mode); ostatné prvky ho nachádzajú
+ * cez sourodenecký selektor "~". Mimo režimu úprav sú polia len na čítanie.
+ */
+.edit-button { font-family: var(--font-ui), serif; }
+.edit-button__edit { display: none; }
+.edit-toggle:checked ~ .edit-button .edit-button__view { display: none; }
+.edit-toggle:checked ~ .edit-button .edit-button__edit { display: inline; }
+
+/* tlačidlo "Uložit" a prepínač "Veřejný deník" vidno len v režime úprav */
+.edit-submit { display: none; font-family: var(--font-ui), serif; }
+.edit-toggle:checked ~ .edit-submit { display: inline-block; }
+.edit-only { display: none !important; }
+.edit-toggle:checked ~ .edit-only { display: inline-block !important; }
+
+/* v režime úprav je okolo listov svetlý rámček */
+.edit-toggle:checked ~ .pages .sheet {
+    box-shadow:
+        inset 0 0 calc(25.2 * var(--px)) var(--px) rgba(51, 48, 43, 0.18),
+        0 0 0 3px rgba(44, 44, 44, 0.16);
+}
+
+/* polia sa dajú používať až v režime úprav; polia len na čítanie nikdy */
+.sheet input,
+.sheet textarea { pointer-events: none; }
+.edit-toggle:checked ~ .pages .sheet input,
+.edit-toggle:checked ~ .pages .sheet textarea { pointer-events: auto; }
+.sheet input[readonly], .sheet .ro input { pointer-events: none !important; }
+
+/* .line = vyplniteľná písacia linka, .plain = pole bez linky */
+.line,
+.plain {
+    display: block;
+    min-width: 0;
+    padding: 0 calc(2 * var(--px));
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: calc(20 * var(--px));
+    outline: 0;
+}
+
+.line {
+    width: 100%;
+    border-bottom: calc(0.9 * var(--px)) solid var(--rule);
+}
+
+.plain { width: 100%; }
+
+.line:focus,
+.plain:focus,
+.notes textarea:focus { background: rgba(255, 255, 255, 0.55); }
+
+/* štvorcové políčka (vlastnosti, úroveň povolania) */
+.boxes {
+    display: flex;
+    gap: calc(5 * var(--px));
+}
+
+.boxes input {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    width: calc(16.8 * var(--px));
+    height: calc(16.8 * var(--px));
+    margin: 0;
+    border: calc(1.3 * var(--px)) solid var(--ink);
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.boxes input:checked { background: var(--ink); }
+.boxes input:focus-visible { outline: calc(2 * var(--px)) solid #8a8a86; outline-offset: calc(2 * var(--px)); }
+
+/* políčka nad maximom vlastnosti sú preškrtnuté a nedajú sa použiť */
 .boxes input.is-off {
     opacity: 0.4;
     cursor: not-allowed;
     background: linear-gradient(to top right,
-    transparent calc(50% - 1.2 * var(--px)), var(--ink) calc(50% - 1.2 * var(--px)),
-    var(--ink) calc(50% + 1.2 * var(--px)), transparent calc(50% + 1.2 * var(--px)));
+        transparent calc(50% - 1.2 * var(--px)), var(--ink) calc(50% - 1.2 * var(--px)),
+        var(--ink) calc(50% + 1.2 * var(--px)), transparent calc(50% + 1.2 * var(--px)));
 }
 
-/* ==========================================================================
-   Sponky Ohrožení / Výhoda (posuvník): zadní půlka pod listem, přední nad ním
-   ========================================================================== */
-.scale__nums li { text-align: center; width: calc(22 * var(--px)); }
-.edit-toggle:checked ~ .pages .scale__nums { pointer-events: auto; cursor: pointer; }
-.edit-toggle:checked ~ .pages .scale__nums li:hover { background: rgba(31, 31, 31, 0.1); }
+/* užšie políčka úrovne povolania (5 vedľa seba) */
+.boxes--narrow { gap: calc(3.33 * var(--px)); }
+.boxes--narrow input { width: calc(10 * var(--px)); }
 
-.clip {
-    --px: calc(100cqw / 760);
-    position: absolute;
-    left: calc(-26 * var(--px));      /* ohyb přesahuje okraj listu, dovnitř zajíždí jen délka sponky */
-    top: 0;
-    width: calc(78 * var(--px));
-    height: calc(26 * var(--px));
-    pointer-events: none;
-    outline: 0;
-    touch-action: none;
+/* ---------- 6.3 Ľavý list ---------- */
+
+/* hlavička s nadpisom "Deník postavy" a logom */
+.sheet__head {
+    position: relative;
+    height: calc(131 * var(--px));
+    padding-top: calc(44 * var(--px));
 }
-.clip.is-snapping { transition: top 180ms ease-out; }
 
-.clip__part {
+.sheet__head h1 {
+    font-size: calc(35.2 * var(--px));
+    font-weight: 600;
+}
+
+.logo {
     position: absolute;
-    inset: 0;
+    top: calc(37.25 * var(--px));
+    right: calc(-6 * var(--px));
+    width: calc(90 * var(--px));
+    text-align: center;
+    font-family: var(--font-logo), serif;
+    font-weight: 700;
+    font-size: calc(33.5 * var(--px));
+}
+
+.logo__word { display: block; height: calc(25.1 * var(--px)); }
+
+.logo__num {
+    display: block;
+    margin-top: calc(5.04 * var(--px));
+    font-family: var(--font-text), serif;
+    font-size: calc(30 * var(--px));
+    font-weight: 600;
+}
+
+/* --- Vlastnosti: riadok "Vlastnosti | Jméno | Rasa", potom Tělo / Duše / Vliv --- */
+.traits { position: relative; }
+
+.identity {
+    display: flex;
+    height: calc(35.3 * var(--px));
+    font-size: calc(23.5 * var(--px));
+}
+
+/* nadpis je užší, aby sa meno posunulo doľava a dlhšie mená sa neprekrývali s rasou */
+.identity h2 {
+    flex: 0 0 calc(140 * var(--px));
+    padding-left: calc(1.8 * var(--px));
+}
+
+.identity__field {
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
+}
+.identity__field:first-of-type { flex: 0 0 calc(290 * var(--px)); padding-right: calc(12 * var(--px)); }   /* meno postavy */
+.identity__field:last-of-type  { flex: 1; }                           /* rasa */
+.identity__field .plain { height: calc(26 * var(--px)); margin-left: calc(6 * var(--px)); width: auto; flex: 1; }
+
+/* jeden riadok vlastnosti: názov | políčka | poznámková linka */
+.attr {
+    display: grid;
+    grid-template-columns: calc(68.8 * var(--px)) calc(234.8 * var(--px)) calc(313.7 * var(--px));
+    height: calc(30.2 * var(--px));
+}
+
+.attr__name {
+    padding-left: calc(1.7 * var(--px));
+    font-style: italic;
+}
+
+.attr .boxes { margin-top: calc(8.4 * var(--px)); align-self: start; }
+
+.attr .line {
+    grid-column: 3;
     width: 100%;
-    height: 100%;
-    overflow: visible;
-    fill: none;
-    stroke: #7b7f87;
-    stroke-width: 2.3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    height: calc(26.8 * var(--px));
+    position: relative;
+    left: calc(13.4 * var(--px));      /* medzera medzi políčkami a linkou */
 }
-.clip__back  { z-index: 0; }          /* pod listem (sheet má z-index 1) */
-.clip__front { z-index: 2; filter: drop-shadow(0 calc(1.5 * var(--px)) calc(1.5 * var(--px)) rgba(0, 0, 0, 0.35)); }
 
-.edit-toggle:checked ~ .pages .clip__part { pointer-events: auto; cursor: grab; }
-.edit-toggle:checked ~ .pages .clip.is-dragging .clip__part { cursor: grabbing; }
-.clip:focus-visible .clip__part { stroke: var(--ink); }
+.bonus { margin-top: calc(8.4 * var(--px)); }
+.bonus h2 { height: calc(26.8 * var(--px)); }
+.bonus .line { height: calc(23.5 * var(--px)); }
 
-/* ==========================================================================
-   Povolání: ovládání úrovně (− + ×) a přidání ze seznamu – jen v režimu úprav
-   ========================================================================== */
-.class-cell--job { position: relative; }
+/* --- Povolania: 3 riadky (povolanie + úroveň | rasová schopnosť) --- */
+.classes { margin-top: calc(1.7 * var(--px)); }
 
+.class-row {
+    display: grid;
+    grid-template-columns:
+        calc(285.2 * var(--px))        /* povolanie + úroveň */
+        calc(5 * var(--px))
+        calc(241.6 * var(--px))        /* rasová schopnosť */
+        calc(11.8 * var(--px))
+        1fr;                           /* nápis "Úroveň" */
+    height: calc(23.5 * var(--px));
+}
+
+.class-row--head { height: calc(25.1 * var(--px)); }
+.class-row--head .class-row__trait-title { grid-column: 3; }
+
+.class-cell {
+    display: flex;
+    align-items: flex-end;
+    min-width: 0;
+    height: 100%;
+    border-bottom: calc(0.9 * var(--px)) solid var(--rule);
+}
+
+.class-cell--job   { grid-column: 1; position: relative; }
+.class-cell--trait { grid-column: 3; justify-content: space-between; }
+
+.class-cell--job .plain {
+    flex: 0 0 calc(110.7 * var(--px));
+    width: calc(110.7 * var(--px));
+    height: 100%;
+}
+
+.class-cell--trait .plain {
+    flex: 1;
+    height: 100%;
+}
+
+.class-row__hint {
+    grid-column: 5;
+    align-self: end;
+    position: relative;
+    top: calc(-2.4 * var(--px));
+    font-size: calc(18.4 * var(--px));
+    font-style: italic;
+    white-space: nowrap;
+}
+.class-row:nth-child(3) .class-row__hint { top: calc(-1.4 * var(--px)); }
+
+/* ovládanie úrovne (− + ×) a pridanie povolania: len v režime úprav */
 .class-ctl,
 .class-add { display: none; }
 .edit-toggle:checked ~ .pages .class-ctl { display: flex; gap: calc(3 * var(--px)); margin-left: auto; padding-bottom: calc(2 * var(--px)); }
 .edit-toggle:checked ~ .pages .class-add { display: block; margin-left: calc(6 * var(--px)); }
 
+/* spoločný vzhľad malých tlačidiel a položiek rozbaľovacích zoznamov */
 .class-ctl button,
 .class-add,
 .picker button {
@@ -672,6 +472,7 @@ ul, ol { list-style: none; }
 .class-ctl button[data-act="remove"]:hover { background: #a32626; border-color: #a32626; }
 .class-add { height: calc(19 * var(--px)); padding: 0 calc(8 * var(--px)); }
 
+/* rozbaľovací zoznam (nové povolanie, výber schopnosti) */
 .picker {
     position: absolute;
     z-index: 5;
@@ -685,11 +486,37 @@ ul, ol { list-style: none; }
 .picker[hidden] { display: none; }
 .picker button { display: block; width: 100%; padding: calc(6 * var(--px)) calc(10 * var(--px)); border-width: 0 0 calc(1 * var(--px)); text-align: left; font-size: calc(16 * var(--px)); }
 .picker__empty { padding: calc(6 * var(--px)) calc(10 * var(--px)); font-size: calc(16 * var(--px)); font-style: italic; }
+.picker--abilities { min-width: calc(260 * var(--px)); max-height: calc(220 * var(--px)); overflow-y: auto; }
 
-/* ==========================================================================
-   Výběr zvláštní schopnosti a dialog při snížení úrovně povolání
-   ========================================================================== */
-.abilities__list li { position: relative; }
+/* --- Zvláštne schopnosti: 19 riadkov --- */
+.abilities { margin-top: calc(3.3 * var(--px)); }
+
+.abilities__head {
+    position: relative;
+    height: calc(30.7 * var(--px));
+}
+
+.abilities__col {
+    position: absolute;
+    top: calc(6.7 * var(--px));
+    font-size: calc(18.5 * var(--px));
+    font-style: italic;
+    white-space: nowrap;
+}
+.abilities__col--desc { left: calc(231.5 * var(--px)); }
+.abilities__col--act  { left: calc(523.4 * var(--px)); }
+.abilities__col--job  { left: calc(590.5 * var(--px)); }
+
+.abilities__body { position: relative; }
+
+.abilities__list li {
+    position: relative;               /* kvôli rozbaľovaciemu zoznamu schopností */
+    height: calc(23 * var(--px));
+    border-bottom: calc(0.9 * var(--px)) solid var(--rule);
+}
+.abilities__list .plain { height: 100%; }
+
+/* voľné miesto na schopnosť: mimo režimu úprav len upozornenie, v režime úprav tlačidlo */
 .ability-add {
     display: block;
     width: 100%;
@@ -704,11 +531,224 @@ ul, ol { list-style: none; }
     white-space: nowrap;
     overflow: hidden;
     transform: translateY(calc(-2 * var(--px)));
-    pointer-events: none;                /* mimo režim úprav jen upozornění */
+    pointer-events: none;
 }
-.edit-toggle:checked ~ .pages .ability-add { pointer-events: auto; cursor: pointer; color: var(--ink); text-decoration: underline dotted; text-underline-offset: calc(3 * var(--px)); }
-.picker--abilities { min-width: calc(260 * var(--px)); max-height: calc(220 * var(--px)); overflow-y: auto; }
+.edit-toggle:checked ~ .pages .ability-add {
+    pointer-events: auto;
+    cursor: pointer;
+    color: var(--ink);
+    text-decoration: underline dotted;
+    text-underline-offset: calc(3 * var(--px));
+}
 
+/* ---------- 6.4 Stupnice Ohrozenie / Výhoda a spony ---------- */
+
+/* stupnica je v ľavom okraji listu (mimo textovej oblasti) */
+.scale {
+    position: absolute;
+    left: calc(-59 * var(--px));
+    top: 0;
+    width: calc(59 * var(--px));
+    height: 100%;
+    pointer-events: none;
+}
+
+.scale__nums {
+    position: absolute;
+    left: calc(22.1 * var(--px));
+    font-size: calc(20.1 * var(--px));
+    font-style: italic;
+    line-height: calc(22.7 * var(--px));
+}
+.scale__nums li { width: calc(22 * var(--px)); height: calc(22.7 * var(--px)); text-align: center; }
+.scale__nums li::before { content: attr(data-n); }
+
+/* čísla stupnice sa dajú v režime úprav klikať */
+.edit-toggle:checked ~ .pages .scale__nums { pointer-events: auto; cursor: pointer; }
+.edit-toggle:checked ~ .pages .scale__nums li:hover { background: rgba(31, 31, 31, 0.1); }
+
+.scale__label {
+    position: absolute;
+    left: calc(15.4 * var(--px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(28 * var(--px));
+    font-size: calc(21.8 * var(--px));
+    font-style: italic;
+    white-space: nowrap;
+}
+.scale__label > span { transform: rotate(-90deg); flex: none; }
+
+.scale--threat .scale__nums  { top: calc(1.5 * var(--px)); }
+.scale--threat .scale__label { top: calc(262.4 * var(--px)); height: calc(77 * var(--px)); }
+
+.scale--advantage .scale__nums  { top: calc(9.4 * var(--px)); }
+.scale--advantage .scale__label { top: calc(266.6 * var(--px)); height: calc(64 * var(--px)); }
+
+/*
+ * Spona sa skladá z dvoch SVG polovíc: zadná (.clip__back) je pod listom, predná (.clip__front) nad ním,
+ * takže vyzerá ako spona nasadená na okraj papiera. Zvislú polohu nastavuje JS (script.js).
+ */
+.clip {
+    --px: calc(100cqw / 760);
+    position: absolute;
+    left: calc(-26 * var(--px));      /* ohyb presahuje okraj listu, dovnútra zajde len dĺžka spony */
+    top: 0;
+    width: calc(78 * var(--px));
+    height: calc(26 * var(--px));
+    pointer-events: none;
+    outline: 0;
+    touch-action: none;
+}
+.clip.is-snapping { transition: top 180ms ease-out; }   /* plynulé prichytenie k číslu */
+
+.clip__part {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: #7b7f87;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.clip__back  { z-index: 0; }          /* pod listom (.sheet má z-index 1) */
+.clip__front { z-index: 2; filter: drop-shadow(0 calc(1.5 * var(--px)) calc(1.5 * var(--px)) rgba(0, 0, 0, 0.35)); }
+
+/* sponou sa dá hýbať len v režime úprav */
+.edit-toggle:checked ~ .pages .clip__part { pointer-events: auto; cursor: grab; }
+.edit-toggle:checked ~ .pages .clip.is-dragging .clip__part { cursor: grabbing; }
+.clip:focus-visible .clip__part { stroke: var(--ink); }
+
+/* ---------- 6.5 Pravý list ---------- */
+
+/* peniaze: "Peníze: [ ] dukátů, [ ] grošů, [ ] haléřů" vycentrované na stred listu */
+.money {
+    display: grid;
+    grid-template-columns:
+        calc(70.5 * var(--px))
+        calc(45 * var(--px))
+        calc(70 * var(--px))
+        calc(45 * var(--px))
+        calc(60 * var(--px))
+        calc(45 * var(--px))
+        calc(1 * var(--px));
+    justify-content: center;
+    align-items: start;
+    height: calc(25 * var(--px));
+    margin-top: calc(47 * var(--px));
+}
+
+.money__label { padding-left: 0; }
+.money .line { height: calc(25 * var(--px)); text-align: center; }
+
+.money__unit {
+    padding-top: calc(6 * var(--px));
+    padding-left: calc(3 * var(--px));
+    font-size: calc(20 * var(--px));
+    font-style: italic;
+    white-space: nowrap;
+}
+.money__unit:nth-of-type(2) { padding-left: calc(8 * var(--px)); }
+.money__unit:nth-of-type(3) { padding-left: calc(4 * var(--px)); }
+
+/* vybavenie: názov predmetu (najširší) | popis | jedno písmeno (naloženie L / S / T) */
+.equipment__head {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    column-gap: calc(6 * var(--px));
+    align-items: baseline;
+    height: calc(32 * var(--px));
+    margin-top: calc(13 * var(--px));
+}
+
+.equipment__load,
+.equipment__lst {
+    padding-top: calc(3 * var(--px));
+    font-size: calc(23 * var(--px));
+    font-style: italic;
+}
+
+.equipment__list li {
+    display: grid;
+    grid-template-columns:
+        calc(300 * var(--px))          /* názov predmetu */
+        calc(8 * var(--px))
+        calc(270 * var(--px))          /* popis */
+        calc(8 * var(--px))
+        calc(52 * var(--px));          /* naloženie: jedno písmeno */
+    height: calc(23 * var(--px));
+}
+.equipment__list .line { height: 100%; }
+.equipment__list .line:nth-child(1) { grid-column: 1; }
+.equipment__list .line:nth-child(2) { grid-column: 3; }
+.equipment__list .line:nth-child(3) { grid-column: 5; text-transform: uppercase; }
+
+/* poznámky: linkovaný papier s textovým poľom položeným na linkách */
+.notes { margin-top: calc(13 * var(--px)); }
+.notes h2 { height: calc(30 * var(--px)); }   /* výška nadpisu zodpovedá jeho písmu, text poznámok sa s ním neprekrýva */
+
+.notes__body { position: relative; width: calc(640 * var(--px)); }
+
+.notes__rules li {
+    height: calc(23 * var(--px));
+    border-bottom: calc(0.922 * var(--px)) solid var(--rule);
+}
+
+.notes textarea {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0 calc(2 * var(--px));
+    border: 0;
+    resize: none;
+    outline: 0;
+    overflow: hidden;
+    background: transparent;
+    font-size: calc(20 * var(--px));
+    line-height: calc(23 * var(--px));
+}
+
+/* ---------- 6.6 Dekorácia (meč) a dialóg ---------- */
+
+/* meč s linkami v dolnej časti každého listu */
+.sheet__foot {
+    position: absolute;
+    left: calc(59.06 * var(--px));
+    bottom: calc(7.7 * var(--px));
+    width: calc(639.16 * var(--px));
+    display: grid;
+    grid-template-columns:
+        calc(130.9 * var(--px))
+        calc(51.7 * var(--px))
+        calc(301.5 * var(--px))
+        calc(51.06 * var(--px))
+        calc(104 * var(--px));
+    height: calc(61 * var(--px));
+}
+
+.sword {
+    grid-column: 3;
+    display: block;
+    max-width: none;
+    width: calc(304.5 * var(--px));
+    height: calc(64 * var(--px));
+    margin: calc(-1.5 * var(--px)) 0 0 calc(-1.5 * var(--px));
+}
+
+.rule {
+    align-self: start;
+    margin-top: calc(29 * var(--px));
+    border-top: calc(1.3 * var(--px)) solid var(--rule);
+}
+.rule--left  { grid-column: 1; }
+.rule--right { grid-column: 5; }
+
+/* dialóg "ktorú schopnosť zrušiť" pri znížení úrovne povolania (vytvára ho JS) */
 .ability-dialog { max-width: 420px; padding: 1rem; border: 1px solid var(--ink); background: var(--paper); font-family: var(--font-ui), sans-serif; }
 .ability-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
 .ability-dialog p { margin-bottom: 0.75rem; }
@@ -716,8 +756,60 @@ ul, ol { list-style: none; }
 .ability-dialog button:hover { background: var(--ink); color: var(--paper); }
 .ability-dialog__cancel { margin-top: 0.6rem; text-align: center !important; }
 
-/* Přihlášený uživatel v hlavičce a prvky viditelné jen v režimu úprav */
-.account { font-family: var(--font-ui), sans-serif; }
-.account__name { color: var(--nav-ink); font-weight: 600; }
-.edit-only { display: none !important; }
-.edit-toggle:checked ~ .edit-only { display: inline-block !important; }
+/* používateľom s vypnutými animáciami sa animácie nespúšťajú */
+@media (prefers-reduced-motion: reduce) {
+    .diary__img, .sheet, .clip.is-snapping { transition: none; }
+}
+
+
+/* ==========================================================================
+   7. INFORMAČNÉ STRÁNKY (Rasy, Povolania) A FORMULÁRE
+   ========================================================================== */
+.info { background: var(--paper); }
+.info__title { font-family: var(--font-logo), serif; font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.4rem); margin-bottom: .5rem; }
+.info__lead { max-width: 60ch; margin-bottom: 2rem; font-size: 1.15rem; }
+.info__item { margin-bottom: 2.5rem; }
+.info__item > h2 { font-size: clamp(1.7rem, 4vw, 2.2rem); font-weight: 600; border-bottom: 1px solid var(--paper-border); padding-bottom: .25rem; margin-bottom: 1rem; }
+.info__sub { font-size: 1.3rem; font-weight: 600; margin: 1.25rem 0 .75rem; }
+.info__details { margin-bottom: .5rem; }
+.info__details summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; }
+.info__text { margin-top: .5rem; max-width: 80ch; }
+.info .form-label { font-family: var(--font-ui), sans-serif; font-weight: 500; }
+
+/* popis rasy + jej obrázok (na mobile pod popisom, od "md" vpravo) */
+.race-head { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1rem; }
+.race-head__text { max-width: 70ch; }
+.race-head__text p { margin-bottom: .75rem; }
+.race-head__img, .job-head__img { max-width: 250px; }       /* obrázky majú cca 250 × 750 px */
+.race-head__img img, .job-head__img img { display: block; width: 100%; height: auto; }
+@media (min-width: 768px) {
+    .race-head { grid-template-columns: 1fr auto; align-items: start; }
+}
+
+/*
+ * Farebná schéma povolaní na stránke Povolania. Triedu `job--<povolanie>` (Povolanie::trieda())
+ * má celá sekcia povolania:  --job-ink = farba názvu povolania,  --job-bg = pozadie kariet schopností.
+ */
+.job--bojovnik  { --job-ink: #9b1c1c; --job-bg: rgba(196, 48, 48, 0.12); }     /* červená */
+.job--lovec     { --job-ink: #2e6b2e; --job-bg: rgba(70, 150, 70, 0.14); }     /* zelená */
+.job--kejklir   { --job-ink: #8a6500; --job-bg: rgba(238, 196, 40, 0.24); }    /* žltá */
+.job--mastickar { --job-ink: #5a5a58; --job-bg: #fff; }                        /* biela */
+.job--zarikavac { --job-ink: #5b2c8a; --job-bg: rgba(128, 78, 180, 0.14); }    /* fialová */
+
+.info__item > h2 { color: var(--job-ink, var(--ink)); border-bottom-color: var(--job-ink, var(--paper-border)); }
+.info__item .trait { background: var(--job-bg, #fff); }
+
+/* otvorená časť Dovedností povolania: text vľavo, vpravo obrázok (na mobile pod textom) */
+.job-head { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: .5rem; }
+.job-head .info__text { margin-top: 0; }
+@media (min-width: 768px) {
+    .job-head { grid-template-columns: 1fr auto; align-items: start; }
+}
+
+/* karta rasovej schopnosti */
+.trait { padding: .9rem 1rem; border: 1px solid var(--paper-border); border-radius: .5rem; background: #fff; }
+.trait h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: .35rem; }
+.trait h3 small { font-family: var(--font-ui), sans-serif; font-size: .7em; font-weight: 500; color: var(--nav-ink); }
+.trait__quote { font-style: italic; color: #4a4a47; margin-bottom: .5rem; }
+.trait__quote em { font-style: italic; }
+.trait__attr { font-weight: 400; }

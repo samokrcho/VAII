@@ -24,6 +24,7 @@ CREATE TABLE pouzivatel (
 CREATE TABLE rasa (
  id_rasa INT UNSIGNED NOT NULL AUTO_INCREMENT,
  nazov VARCHAR(100) NOT NULL, popis TEXT NULL,
+ text TEXT NULL,   -- dlhší popis rasy (odseky oddelené prázdnym riadkom)
  PRIMARY KEY (id_rasa), UNIQUE KEY uq_rasa_nazov (nazov)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

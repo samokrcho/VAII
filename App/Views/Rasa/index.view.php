@@ -16,9 +16,21 @@ $atributy = ['telo' => 'Tělo', 'duse' => 'Duše', 'vliv' => 'Vliv'];
         <?php foreach ($rasy as $rasa) : ?>
             <section class="info__item" aria-labelledby="rasa-<?= (int)$rasa->idRasa ?>">
                 <h2 id="rasa-<?= (int)$rasa->idRasa ?>"><?= e($rasa->nazov) ?></h2>
-                <?php if ($rasa->popis) : ?>
-                    <p class="fst-italic"><?= e($rasa->popis) ?></p>
-                <?php endif; ?>
+                <!-- popis rasy vľavo, vedľa (na mobile pod ním) obrázok rasy -->
+                <div class="race-head">
+                    <div class="race-head__text">
+                        <p class="fst-italic"><?= e($rasa->popis ?? '') ?></p>
+                        <?php foreach (preg_split('/\R{2,}/', trim($rasa->text ?? '')) as $odsek) : ?>
+                            <?php if ($odsek !== '') : ?><p><?= e($odsek) ?></p><?php endif; ?>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php if ($rasa->obrazok()) : ?>
+                        <div class="race-head__img">
+                            <img src="<?= e($link->asset('images/' . $rasa->obrazok())) ?>" alt="<?= e($rasa->nazov) ?>"
+                                 onerror="this.parentNode.remove()">
+                        </div>
+                    <?php endif; ?>
+                </div>
 
                 <h3 class="info__sub">Rasové schopnosti</h3>
                 <div class="row row-cols-1 row-cols-md-2 g-3">

@@ -14,13 +14,20 @@ $atributy = ['telo' => 'Tělo', 'duse' => 'Duše', 'vliv' => 'Vliv'];
         <p class="info__lead">Postava může mít každé povolání na úrovni 0 až 5. Za každou úroveň si vybere jednu zvláštní schopnost daného povolání.</p>
 
         <?php foreach ($povolania as $povolanie) : ?>
-            <section class="info__item" aria-labelledby="povolanie-<?= (int)$povolanie->idPovolanie ?>">
+            <section class="info__item job--<?= e($povolanie->trieda()) ?>" aria-labelledby="povolanie-<?= (int)$povolanie->idPovolanie ?>">
                 <h2 id="povolanie-<?= (int)$povolanie->idPovolanie ?>"><?= e($povolanie->nazov) ?></h2>
 
                 <?php if ($povolanie->popis) : ?>
                     <details class="info__details">
                         <summary>Dovednosti</summary>
-                        <p class="info__text"><?= nl2br(e($povolanie->popis)) ?></p>
+                        <!-- otvorená časť Dovedností: text vľavo, vpravo obrázok povolania -->
+                        <div class="job-head">
+                            <p class="info__text"><?= nl2br(e($povolanie->popis)) ?></p>
+                            <div class="job-head__img">
+                                <img src="<?= e($link->asset('images/' . $povolanie->obrazok())) ?>" alt="<?= e($povolanie->nazov) ?>"
+                                     onerror="this.parentNode.remove()">
+                            </div>
+                        </div>
                     </details>
                 <?php endif; ?>
 
@@ -29,11 +36,13 @@ $atributy = ['telo' => 'Tělo', 'duse' => 'Duše', 'vliv' => 'Vliv'];
                     <?php foreach ($schopnosti[$povolanie->idPovolanie] ?? [] as $s) : ?>
                         <div class="col">
                             <article class="trait h-100">
-                                <h3><?= e($s->nazov) ?> <span class="trait__attr">(<?= e($atributy[$s->vlastnost] ?? $s->vlastnost) ?>)</span></h3>
-                                <?php if ($s->citat) :
-                                    ?><p class="trait__quote"><em><?= e($s->citat) ?></em></p>
-                                <?php endif; ?>
-                                <p class="mb-0"><?= e($s->text) ?></p>
+                                <div>
+                                    <h3><?= e($s->nazov) ?> <span class="trait__attr">(<?= e($atributy[$s->vlastnost] ?? $s->vlastnost) ?>)</span></h3>
+                                    <?php if ($s->citat) : ?>
+                                        <p class="trait__quote"><em><?= e($s->citat) ?></em></p>
+                                    <?php endif; ?>
+                                    <p class="mb-0"><?= e($s->text) ?></p>
+                                </div>
                             </article>
                         </div>
                     <?php endforeach; ?>
